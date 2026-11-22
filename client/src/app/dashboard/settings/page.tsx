@@ -1,8 +1,9 @@
-
+﻿
 'use client';
 
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 
 import { useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -45,6 +46,7 @@ export default function SettingsPage() {
       <PageHeader 
         title="Settings" 
         subtitle="Customize your AI review experience and account preferences."
+        action={<LiveModeBadge label="Live mode" badgeText="New" scale={0.85} />}
       />
 
       {/* Tabs */}
@@ -74,6 +76,19 @@ export default function SettingsPage() {
 
       {activeTab === 'ai' && (
         <div className="space-y-8 animate-fade-in">
+          {/* Live Review Mode */}
+          <section className="p-4 rounded-xl border border-[var(--color-border)] bg-[#0A0A0A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3">
+                <h4 className="text-sm font-semibold text-[#e8e8e8]">Real-time AI Streaming</h4>
+                <LiveModeBadge label="" badgeText="Live" scale={0.85} />
+              </div>
+              <p className="text-xs text-[#898989] mt-1">
+                Stream token-by-token code analysis in live mode via WebSockets
+              </p>
+            </div>
+            <DarkPill label="Active" chevron={false} isActive={true} />
+          </section>
           
           {/* Review Strictness */}
           <section>
@@ -140,14 +155,16 @@ export default function SettingsPage() {
 
           {/* Save Action */}
           <div className="pt-4 flex justify-end">
-            <button
-              onClick={handleSave}
-              disabled={saving}
-              className="flex items-center gap-2 bg-[#e8e8e8] text-black px-6 py-2.5 rounded-lg font-medium hover:bg-white transition-colors disabled:opacity-50"
-            >
-              {saving ? <ThinkingOrb state="composing" size={20} /> : <Save size={16} />}
-              {saving ? 'Saving...' : 'Save AI Settings'}
-            </button>
+            <MetalFx preset="chromatic" theme="dark">
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="flex items-center gap-2 btn-metal px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider font-medium disabled:opacity-50"
+              >
+                {saving ? <ThinkingOrb state="composing" size={20} theme="dark" /> : <Save size={15} />}
+                {saving ? 'Saving...' : 'Save AI Settings'}
+              </button>
+            </MetalFx>
           </div>
         </div>
       )}

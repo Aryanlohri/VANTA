@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { enableDemoMode } from '@/lib/demoData';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { LiveModeBadge } from '@/components/ui/VibeButtons';
 import { useAuthStore } from '@/lib/auth';
 
 export default function LoginPage() {
@@ -54,8 +55,9 @@ export default function LoginPage() {
 
         <div className="metal-card p-8 noise relative animate-fade-in-up">
           {/* Logo */}
-          <div className="flex items-center gap-3 mb-8">
+          <div className="flex items-center justify-between gap-3 mb-8">
             <span className="text-lg tracking-[0.3em] font-light" style={{ color: '#898989' }}>VANTA</span>
+            <LiveModeBadge label="Live mode" badgeText="New" scale={0.8} />
           </div>
 
           <h2 className="text-xl font-light tracking-wider mb-2" style={{ color: '#e8e8e8' }}>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useEffect, forwardRef, ComponentProps } from 'react';
 import {
@@ -43,9 +43,20 @@ export function MetalBadge(props: ComponentProps<typeof BaseMetalBadge>) {
   }, []);
 
   if (!mounted) {
+    const scale = props.scale ?? 1;
+    const textColor = props.textColor || '#1e1e24';
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold uppercase tracking-wider text-[#e8e8e8] bg-white/5 border border-white/10">
-        {props.children}
+      <span
+        className="inline-flex items-center justify-center font-semibold tracking-tight bg-white border border-white/40 shadow-sm transition-all"
+        style={{
+          width: 45 * scale,
+          height: 25 * scale,
+          borderRadius: 12.222 * scale,
+          fontSize: `${11 * scale}px`,
+          color: textColor,
+        }}
+      >
+        {props.children || 'New'}
       </span>
     );
   }

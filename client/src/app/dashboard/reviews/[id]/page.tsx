@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { toast } from '@/lib/toast';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx, MetalBadge, useMetalBend } from '@/components/ui/MetalFx';
+import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 import { reviewApi } from '@/lib/api';
 import { useSocket } from '@/lib/socket';
 import { timeAgo } from '@/lib/timeAgo';
@@ -212,14 +213,13 @@ export default function ReviewDetailPage() {
   return (
     <div>
       <div className="flex items-center gap-3 mb-4">
-        <MetalFx preset="chromatic" variant="circle" innerShadow ref={backRef}>
-          <Link href="/dashboard/reviews"
-            className="w-8 h-8 rounded-full flex items-center justify-center bg-[#0a0a0a] text-[#898989] hover:text-[#e8e8e8] transition-colors"
-            aria-label="Back to Reviews"
-          >
-            <ArrowLeft size={14} />
-          </Link>
-        </MetalFx>
+        <Link href="/dashboard/reviews" aria-label="Back to Reviews">
+          <MetalCircleButton
+            size={34}
+            icon={<ArrowLeft size={14} className="text-zinc-400 group-hover:text-white" />}
+            tabIndex={-1}
+          />
+        </Link>
         <span className="text-xs text-[#898989] font-medium tracking-wide">Back to Reviews</span>
       </div>
 
@@ -228,24 +228,22 @@ export default function ReviewDetailPage() {
         <div>
           <h1 className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{review.title}</h1>
 
-      <div className="flex gap-2">
-        <button 
+      <div className="flex items-center gap-2 mt-2">
+        <DarkPill
+          chevron={false}
           onClick={() => {
             navigator.clipboard.writeText(window.location.href);
             toast.notify("Link copied to clipboard", { label: "Dismiss", onClick: () => {} });
           }}
-          className="px-4 py-2 bg-white/5 hover:bg-white/10 text-[#e8e8e8] border border-[var(--color-border)] rounded-md text-[13px] font-medium tracking-wide transition-colors print:hidden"
-        >
-          Copy Link
-        </button>
-        <MetalFx preset="silver" theme="dark" strength={0.7}>
-          <button 
-            onClick={() => window.print()}
-            className="px-4 py-2 bg-white/[0.06] hover:bg-white/10 text-[#e8e8e8] rounded-md text-[13px] font-medium tracking-wide transition-colors print:hidden border border-transparent"
-          >
-            Export PDF
-          </button>
-        </MetalFx>
+          label="Copy Link"
+          className="print:hidden"
+        />
+        <DarkPill
+          chevron={false}
+          onClick={() => window.print()}
+          label="Export PDF"
+          className="print:hidden"
+        />
       </div>
   
           <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
@@ -310,9 +308,11 @@ export default function ReviewDetailPage() {
 
           {/* Mode badge */}
           {review.mode && (
-            <MetalBadge theme="dark" scale={0.9} textColor="#e8e8e8">
-              {review.mode.replace('_', ' ').toUpperCase()}
-            </MetalBadge>
+            <LiveModeBadge
+              label=""
+              badgeText={review.mode.replace('_', ' ').toUpperCase()}
+              scale={0.9}
+            />
           )}
         </div>
       </div>
@@ -320,9 +320,12 @@ export default function ReviewDetailPage() {
       {/* Live Stream Terminal */}
       {review.status === 'processing' && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
-            <ThinkingOrb state="weaving" size={20} theme="dark" /> Live AI Analysis Stream
-          </h3>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
+              <ThinkingOrb state="weaving" size={20} theme="dark" /> Live AI Analysis Stream
+            </h3>
+            <LiveModeBadge label="Live stream" badgeText="New" scale={0.85} />
+          </div>
           <pre className="p-4 rounded-xl text-xs shadow-inner h-[280px] overflow-y-auto whitespace-pre-wrap flex flex-col-reverse"
             style={{ background: '#0a0a0a', color: '#4ade80', border: '1px solid #1f2937', fontFamily: 'var(--font-mono)' }}>
             <div>

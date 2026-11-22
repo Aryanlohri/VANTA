@@ -1,10 +1,11 @@
-'use client';
+﻿'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileCode, FolderOpen, ChevronRight, Send, ArrowLeft } from 'lucide-react';
+import { FileCode, FolderOpen, ChevronRight, Send, ArrowLeft, ArrowUp, Sparkles, Bot, Cpu } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 import Link from 'next/link';
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
@@ -25,6 +26,24 @@ export default function NewReviewPage() {
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState(1);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const autoPillRef = useRef<HTMLButtonElement>(null);
+  const [scanType, setScanType] = useState('auto');
+
+  const MODE_OPTIONS = [
+    { id: 'standard', label: 'Standard Review' },
+    { id: 'security', label: 'Strict Security Audit' },
+    { id: 'performance', label: 'Performance Optimization' },
+    { id: 'style', label: 'Style Enforcer' },
+  ];
+
+  const SCAN_OPTIONS = [
+    { id: 'auto', label: 'Auto' },
+    { id: 'deep', label: 'Deep Reasoning' },
+    { id: 'quick', label: 'Fast Lint' },
+  ];
+
+  const currentModeOption = MODE_OPTIONS.find((m) => m.id === mode) || MODE_OPTIONS[0];
+  const currentScanOption = SCAN_OPTIONS.find((s) => s.id === scanType) || SCAN_OPTIONS[0];
 
   useEffect(() => {
     async function load() {
@@ -116,7 +135,10 @@ export default function NewReviewPage() {
         <ArrowLeft size={14} /> Back to Reviews
       </Link>
 
-      <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>New Review</h1>
+      <div className="flex items-center justify-between mb-1">
+        <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>New Review</h1>
+        <LiveModeBadge label="Live mode" badgeText="New" />
+      </div>
       <p className="text-sm mb-8" style={{ color: 'var(--color-text-secondary)' }}>
         Select a repository, choose files, and submit for AI review.
       </p>
@@ -220,16 +242,38 @@ export default function NewReviewPage() {
               />
             </div>
 
+            {/* AI Prompt / Agent Controls - Vibe of reference photo */}
             <div>
-              <label className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--color-text-secondary)' }}>Review Goal</label>
-              <select value={mode} onChange={(e) => setMode(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-lg text-sm outline-none"
-                style={{ background: 'var(--color-bg-input)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}>
-                <option value="standard">Standard Review</option>
-                <option value="security">Strict Security Audit</option>
-                <option value="performance">Performance Optimization</option>
-                <option value="style">Style Enforcer</option>
-              </select>
+              <label className="text-xs font-medium mb-2 block" style={{ color: 'var(--color-text-secondary)' }}>Review Mode & Execution</label>
+              <div className="p-3.5 rounded-2xl bg-[#0c0c0e] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 shadow-inner">
+                <div className="flex items-center gap-2">
+                  <DarkPill
+                    label={`Agent: ${currentModeOption.label.replace(' Review', '')}`}
+                    options={MODE_OPTIONS}
+                    selectedOptionId={mode}
+                    onSelectOption={(opt) => setMode(opt.id)}
+                  />
+                  <DarkPill
+                    ref={autoPillRef}
+                    label={currentScanOption.label}
+                    options={SCAN_OPTIONS}
+                    selectedOptionId={scanType}
+                    onSelectOption={(opt) => setScanType(opt.id)}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-zinc-500 hidden sm:inline">Launch</span>
+                  <MetalCircleButton
+                    title="Launch AI Review (↑)"
+                    aria-label="Launch AI Review"
+                    disabled={!title || submitting}
+                    onClick={submitReview}
+                    reflectionTargets={[autoPillRef]}
+                    icon={submitting ? <ThinkingOrb state="working" size={20} theme="dark" /> : <ArrowUp size={16} strokeWidth={2.4} />}
+                  />
+                </div>
+              </div>
             </div>
 
             <div>
@@ -245,14 +289,13 @@ export default function NewReviewPage() {
             </div>
 
             <div className="flex gap-3 pt-2">
-              <button onClick={() => setStep(2)} className="px-4 py-2.5 rounded-lg text-sm"
-                style={{ background: 'var(--color-bg-hover)', color: 'var(--color-text-secondary)' }}>
+              <button onClick={() => setStep(2)} className="px-4 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-all"
+                style={{ background: 'var(--color-bg-hover)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}>
                 Back
               </button>
               <button onClick={submitReview} disabled={!title || submitting}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-all disabled:opacity-50"
-                style={{ background: 'linear-gradient(135deg, var(--color-accent-start), var(--color-accent-end))', color: 'white' }}>
-                {submitting ? <ThinkingOrb state="working" size={20} theme="dark" /> : <Send size={16} />}
+                className="flex-1 btn-metal flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-all disabled:opacity-50">
+                {submitting ? <ThinkingOrb state="working" size={20} theme="dark" /> : <Send size={15} />}
                 {submitting ? 'Submitting...' : 'Submit for AI Review'}
               </button>
             </div>

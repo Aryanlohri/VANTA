@@ -1,7 +1,8 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useRef, useCallback, MouseEvent as ReactMouseEvent } from 'react';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 import Link from 'next/link';
 import {
   Shield, Zap, GitBranch, Users, BarChart3, Code2,
@@ -592,6 +593,7 @@ export default function LandingPage() {
             </span>
           </Link>
           <div className="flex items-center gap-6">
+            <LiveModeBadge label="Live mode" badgeText="New" scale={0.85} className="hidden sm:inline-flex" />
             <a href="#features" className="text-xs uppercase transition-colors duration-300"
               style={{ color: '#616161', fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.14em' }}
               onMouseEnter={e => e.currentTarget.style.color = '#898989'}
@@ -699,7 +701,7 @@ export default function LandingPage() {
             </p>
 
             {/* CTA Buttons */}
-            <div className="animate-hero-reveal flex items-center gap-4 mb-20" style={{ animationDelay: '0.6s' }}>
+            <div className="animate-hero-reveal flex flex-wrap items-center gap-4 mb-20" style={{ animationDelay: '0.6s' }}>
               <Link href="/login"
                 className="btn-metal btn-magnetic px-8 py-3.5 rounded-xl text-sm uppercase flex items-center gap-3"
                 style={{ fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.08em' }}
@@ -708,6 +710,12 @@ export default function LandingPage() {
               >
                 Start Reviewing
                 <ArrowRight size={14} />
+              </Link>
+              <Link href="/login" className="inline-flex">
+                <DarkPill
+                  label="Agent: Autonomous ⌵"
+                  className="py-3 px-5 text-xs uppercase tracking-wider"
+                />
               </Link>
               <a href="#features"
                 className="px-8 py-3.5 rounded-xl text-sm transition-all duration-300"

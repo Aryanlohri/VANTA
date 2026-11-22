@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -11,6 +11,7 @@ import { GlowCard } from '@/components/dashboard/GlowCard';
 import { ScoreRing } from '@/components/dashboard/ScoreRing';
 import { cn } from '@/lib/utils';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 
 const LANG_COLORS: Record<string, string> = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
@@ -114,61 +115,74 @@ export default function RepositoriesPage() {
         title="Repositories"
         subtitle={`${connected.length} connected ${connected.length === 1 ? 'repository' : 'repositories'}`}
         action={
-          <button onClick={loadGithubRepos}
-            className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
-          >
-            <Plus size={16} strokeWidth={1.5} />
-            Connect Repository
-          </button>
+          <div className="flex items-center gap-3">
+            <LiveModeBadge label="Live sync" badgeText="New" scale={0.85} />
+            <button onClick={loadGithubRepos}
+              className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
+            >
+              <Plus size={16} strokeWidth={1.5} />
+              Connect Repository
+            </button>
+          </div>
         }
       />
 
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row items-center gap-3 mb-8">
-        <div className="relative w-full md:w-64 shrink-0 group">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#616161] group-focus-within:text-[#e8e8e8] transition-colors" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search repositories..."
-            className="w-full pl-9 pr-4 h-9 rounded-lg text-[13px] outline-none transition-all bg-[#0a0a0a] border border-[var(--color-border)] focus:border-[#494949] text-[#e8e8e8] placeholder:text-[#616161]"
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="relative w-full md:w-64 shrink-0 group">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#616161] group-focus-within:text-[#e8e8e8] transition-colors" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search repositories..."
+              className="w-full pl-9 pr-4 h-9 rounded-lg text-[13px] outline-none transition-all bg-[#0a0a0a] border border-[var(--color-border)] focus:border-[#494949] text-[#e8e8e8] placeholder:text-[#616161]"
+            />
+          </div>
+          <MetalCircleButton
+            size={36}
+            title="Connect Repository (↑)"
+            aria-label="Connect Repository"
+            onClick={loadGithubRepos}
           />
         </div>
         
         <div className="flex flex-wrap items-center gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar w-full">
           {/* Language filter */}
           {allLanguages.length > 0 && (
-            <select 
-              value={langFilter} 
-              onChange={e => setLangFilter(e.target.value)}
-              className="bg-[#050505] border border-[var(--color-border)] text-[#e8e8e8] text-[11px] font-medium tracking-wider uppercase h-9 px-3 rounded-lg outline-none"
-            >
-              <option value="all">All Languages</option>
-              {allLanguages.map(l => <option key={l as string} value={l as string}>{l as string}</option>)}
-            </select>
+            <DarkPill
+              label={`Lang: ${langFilter === 'all' ? 'All' : langFilter}`}
+              options={[{ id: 'all', label: 'All Languages' }, ...allLanguages.map((l: any) => ({ id: l, label: l }))]}
+              selectedOptionId={langFilter}
+              onSelectOption={(opt) => setLangFilter(opt.id)}
+            />
           )}
 
           {/* Visibility filter */}
-          <select 
-            value={visFilter} 
-            onChange={e => setVisFilter(e.target.value)}
-            className="bg-[#050505] border border-[var(--color-border)] text-[#e8e8e8] text-[11px] font-medium tracking-wider uppercase h-9 px-3 rounded-lg outline-none"
-          >
-            <option value="all">All Visibility</option>
-            <option value="public">Public</option>
-            <option value="private">Private</option>
-          </select>
+          <DarkPill
+            label={`Visibility: ${visFilter === 'all' ? 'All' : visFilter === 'public' ? 'Public' : 'Private'}`}
+            options={[
+              { id: 'all', label: 'All Visibility' },
+              { id: 'public', label: 'Public' },
+              { id: 'private', label: 'Private' },
+            ]}
+            selectedOptionId={visFilter}
+            onSelectOption={(opt) => setVisFilter(opt.id)}
+          />
 
           {/* Sort */}
-          <select 
-            value={sort} 
-            onChange={e => setSort(e.target.value)}
-            className="bg-[#050505] border border-[var(--color-border)] text-[#e8e8e8] text-[11px] font-medium tracking-wider uppercase h-9 px-3 rounded-lg outline-none ml-auto"
-          >
-            <option value="recent">Recent Activity</option>
-            <option value="score">Score</option>
-            <option value="name">Name</option>
-          </select>
+          <div className="ml-auto">
+            <DarkPill
+              label={`Sort: ${sort === 'recent' ? 'Recent' : sort === 'score' ? 'Score' : 'Name'}`}
+              options={[
+                { id: 'recent', label: 'Recent Activity' },
+                { id: 'score', label: 'Score' },
+                { id: 'name', label: 'Name' },
+              ]}
+              selectedOptionId={sort}
+              onSelectOption={(opt) => setSort(opt.id)}
+            />
+          </div>
         </div>
       </div>
 
