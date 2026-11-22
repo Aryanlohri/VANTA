@@ -8,6 +8,7 @@ import { GitBranch, FileCode, Plus, BarChart3, Clock, ArrowRight, TrendingUp, Se
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
 
+import { MetalFx } from 'metal-fx';
 import { CommandPalette } from '@/components/dashboard/CommandPalette';
 import { ReviewRow } from '@/components/dashboard/ReviewRow';
 import { ShimmerText } from '@/components/ui/ShimmerText';

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback, MouseEvent as ReactMouseEvent } from 'react';
+import { MetalFx } from 'metal-fx';
 import Link from 'next/link';
 import {
   Shield, Zap, GitBranch, Users, BarChart3, Code2,
@@ -598,11 +599,13 @@ export default function LandingPage() {
             >
               Features
             </a>
-            <Link href="/login"
-              className="btn-metal px-5 py-2 rounded-lg text-xs font-medium tracking-wider uppercase"
-            >
-              Get Started
-            </Link>
+            <MetalFx preset="chromatic" theme="dark" strength={0.9}>
+              <Link href="/login"
+                className="px-5 py-2 rounded-lg text-xs font-medium tracking-wider uppercase text-[#e8e8e8]"
+              >
+                Get Started
+              </Link>
+            </MetalFx>
           </div>
         </div>
       </nav>

@@ -6,6 +6,7 @@ import { GitBranch, Shield, Zap, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { enableDemoMode } from '@/lib/demoData';
+import { MetalFx } from 'metal-fx';
 import { useAuthStore } from '@/lib/auth';
 
 export default function LoginPage() {
