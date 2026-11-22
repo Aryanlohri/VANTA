@@ -11,7 +11,7 @@ import {
   Copy, Check, Download
 } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
-import { MetalFx, MetalBadge, useMetalBend } from 'metal-fx';
+import { MetalFx, MetalBadge, useMetalBend } from '@/components/ui/MetalFx';
 import { reviewApi } from '@/lib/api';
 import { useSocket } from '@/lib/socket';
 import { timeAgo } from '@/lib/timeAgo';

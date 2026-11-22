@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileCode, FolderOpen, ChevronRight, Send, ArrowLeft } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
-import { MetalFx } from 'metal-fx';
+import { MetalFx } from '@/components/ui/MetalFx';
 import Link from 'next/link';
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';

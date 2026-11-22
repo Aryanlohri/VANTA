@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback, MouseEvent as ReactMouseEvent } from 'react';
-import { MetalFx } from 'metal-fx';
+import { MetalFx } from '@/components/ui/MetalFx';
 import Link from 'next/link';
 import {
   Shield, Zap, GitBranch, Users, BarChart3, Code2,

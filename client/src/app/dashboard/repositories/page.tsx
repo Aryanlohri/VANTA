@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { GlowCard } from '@/components/dashboard/GlowCard';
 import { ScoreRing } from '@/components/dashboard/ScoreRing';
 import { cn } from '@/lib/utils';
-import { MetalFx } from 'metal-fx';
+import { MetalFx } from '@/components/ui/MetalFx';
 
 const LANG_COLORS: Record<string, string> = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',

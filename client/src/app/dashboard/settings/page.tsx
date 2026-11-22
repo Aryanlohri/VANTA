@@ -2,7 +2,7 @@
 'use client';
 
 import { ThinkingOrb } from 'thinking-orbs';
-import { MetalFx } from 'metal-fx';
+import { MetalFx } from '@/components/ui/MetalFx';
 
 import { useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';

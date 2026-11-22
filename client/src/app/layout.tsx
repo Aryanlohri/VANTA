@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </QueryProvider>
         <ToastContainer />
         <ShortcutSheet />
-        <script dangerouslySetInnerHTML={{ __html: `
+        <Script id="vanta-loader-script" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `
           (function () {
             if (sessionStorage.getItem('vanta_loaded')) {
               const loader = document.getElementById('vanta-loader');
