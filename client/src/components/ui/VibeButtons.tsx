@@ -1,85 +1,115 @@
 ﻿'use client';
 
 import React, { useState, useRef, useEffect, forwardRef } from 'react';
-import { ArrowUp, ChevronDown, Check, Sparkles } from 'lucide-react';
+import { ArrowUp, ChevronDown, Check } from 'lucide-react';
 import { MetalFx, MetalBadge } from '@/components/ui/MetalFx';
 import { cn } from '@/lib/utils';
 import { AnimatePresence, m } from 'framer-motion';
 
 // ============================================================================
-// 1. LIVE MODE BADGE ("The Live Thing" from the reference photo)
+// 1. AURA BADGE (The visual style of the pill badge from the reference photo)
 // ============================================================================
 
-export interface LiveModeBadgeProps {
-  label?: string;
-  badgeText?: string;
-  isActive?: boolean;
-  onToggle?: () => void;
+export interface AuraBadgeProps {
+  children?: React.ReactNode;
   scale?: number;
   showAura?: boolean;
   className?: string;
+  textColor?: string;
+  theme?: 'dark' | 'light' | 'auto';
 }
 
-export function LiveModeBadge({
-  label = 'Live mode',
-  badgeText = 'New',
-  isActive = true,
-  onToggle,
-  scale = 0.95,
+/**
+ * Pill badge styled with liquid-metal silver reflections, crisp dark text,
+ * and a soft diffused atmospheric halo aura (matching the badge style from the reference photo).
+ */
+export function AuraBadge({
+  children,
+  scale = 0.85,
   showAura = true,
   className,
-}: LiveModeBadgeProps) {
-  const isClickable = Boolean(onToggle);
+  textColor = '#1e1e24',
+  theme = 'dark',
+}: AuraBadgeProps) {
+  const textString = typeof children === 'string' ? children : String(children ?? 'Badge');
 
   return (
-    <div
-      onClick={onToggle}
-      role={isClickable ? 'button' : undefined}
-      tabIndex={isClickable ? 0 : undefined}
-      onKeyDown={
-        isClickable
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onToggle?.();
-              }
-            }
-          : undefined
-      }
-      className={cn(
-        'inline-flex items-center gap-2.5 select-none transition-all duration-200',
-        isClickable && 'cursor-pointer hover:opacity-90 active:scale-[0.98]',
-        className
+    <div className={cn('relative inline-flex items-center justify-center select-none', className)}>
+      {showAura && (
+        <div
+          aria-hidden="true"
+          className="absolute -top-1 left-1/2 -translate-x-1/2 w-14 h-8 rounded-full pointer-events-none opacity-50 blur-md transition-opacity duration-300"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.75) 0%, rgba(186, 215, 255, 0.35) 40%, transparent 75%)',
+          }}
+        />
       )}
-    >
-      {label && (
-        <span className="text-xs sm:text-[13px] font-normal tracking-wide text-zinc-300">
-          {label}
-        </span>
-      )}
-
-      {/* Atmospheric glowing container for the badge */}
-      <div className="relative inline-flex items-center justify-center">
-        {showAura && isActive && (
-          <div
-            aria-hidden="true"
-            className="absolute -top-1 left-1/2 -translate-x-1/2 w-14 h-9 rounded-full pointer-events-none opacity-60 blur-md transition-opacity duration-300"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.75) 0%, rgba(186, 215, 255, 0.4) 40%, transparent 75%)',
-            }}
-          />
-        )}
-        <MetalBadge scale={scale} theme="dark" textColor="#1e1e24">
-          {badgeText}
-        </MetalBadge>
-      </div>
+      <MetalBadge scale={scale} theme={theme} textColor={textColor}>
+        {textString}
+      </MetalBadge>
     </div>
   );
 }
 
 // ============================================================================
-// 2. DARK PILL BUTTON ("Agent ⌵" and "Auto ⌵" from the reference photo)
+// 2. METAL BADGE BUTTON (Button using the white/silver liquid metal badge style)
+// ============================================================================
+
+export interface MetalBadgeButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: React.ReactNode;
+  icon?: React.ReactNode;
+  showAura?: boolean;
+  scale?: number;
+}
+
+/**
+ * Action button styled using the white/silver liquid-metal pill aesthetic
+ * with crisp dark text, fine specular highlights, and an ambient aura glow.
+ */
+export const MetalBadgeButton = forwardRef<HTMLButtonElement, MetalBadgeButtonProps>(
+  ({ children, icon, showAura = true, scale = 1, className, disabled, ...props }, ref) => {
+    return (
+      <div className="relative inline-flex items-center justify-center group">
+        {showAura && !disabled && (
+          <div
+            aria-hidden="true"
+            className="absolute -inset-1 rounded-full pointer-events-none opacity-40 group-hover:opacity-75 blur-md transition-opacity duration-300"
+            style={{
+              background:
+                'radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.8) 0%, rgba(200, 220, 255, 0.4) 50%, transparent 80%)',
+            }}
+          />
+        )}
+        <button
+          ref={ref}
+          disabled={disabled}
+          className={cn(
+            'relative inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold select-none outline-none transition-all duration-200',
+            'bg-[#ffffff] hover:bg-[#f6f6f8] active:bg-[#eaeaea]',
+            'text-[#19191d] tracking-wide',
+            'border border-white/60',
+            'shadow-[0_2px_10px_rgba(255,255,255,0.25),0_1px_2px_rgba(0,0,0,0.15)]',
+            'hover:shadow-[0_4px_16px_rgba(255,255,255,0.35),0_1px_3px_rgba(0,0,0,0.2)] hover:scale-[1.02]',
+            'active:scale-[0.98]',
+            disabled && 'opacity-40 cursor-not-allowed hover:scale-100 hover:shadow-none',
+            className
+          )}
+          {...props}
+        >
+          {icon && <span className="shrink-0">{icon}</span>}
+          <span>{children}</span>
+        </button>
+      </div>
+    );
+  }
+);
+
+MetalBadgeButton.displayName = 'MetalBadgeButton';
+
+// ============================================================================
+// 3. DARK PILL BUTTON ("Agent ⌵" and "Auto ⌵" from the reference photo)
 // ============================================================================
 
 export interface DarkPillOption {
@@ -225,7 +255,7 @@ export const DarkPill = forwardRef<HTMLButtonElement, DarkPillProps>(
 DarkPill.displayName = 'DarkPill';
 
 // ============================================================================
-// 3. CIRCULAR ACTION BUTTON ("( ↑ )" from the reference photo)
+// 4. CIRCULAR ACTION BUTTON ("( ↑ )" from the reference photo)
 // ============================================================================
 
 export interface MetalCircleButtonProps
@@ -287,7 +317,7 @@ export const MetalCircleButton = forwardRef<HTMLButtonElement, MetalCircleButton
 MetalCircleButton.displayName = 'MetalCircleButton';
 
 // ============================================================================
-// 4. INTEGRATED AI COMMAND BAR (The exact upper cluster from reference photo)
+// 5. INTEGRATED AI COMMAND BAR (The exact upper cluster from reference photo)
 // ============================================================================
 
 export interface AiActionBarProps {

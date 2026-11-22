@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx, MetalBadge, useMetalBend } from '@/components/ui/MetalFx';
-import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 import { reviewApi } from '@/lib/api';
 import { useSocket } from '@/lib/socket';
 import { timeAgo } from '@/lib/timeAgo';
@@ -308,11 +308,9 @@ export default function ReviewDetailPage() {
 
           {/* Mode badge */}
           {review.mode && (
-            <LiveModeBadge
-              label=""
-              badgeText={review.mode.replace('_', ' ').toUpperCase()}
-              scale={0.9}
-            />
+            <AuraBadge scale={0.9}>
+              {review.mode.replace('_', ' ').toUpperCase()}
+            </AuraBadge>
           )}
         </div>
       </div>
@@ -320,12 +318,9 @@ export default function ReviewDetailPage() {
       {/* Live Stream Terminal */}
       {review.status === 'processing' && (
         <div className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
-              <ThinkingOrb state="weaving" size={20} theme="dark" /> Live AI Analysis Stream
-            </h3>
-            <LiveModeBadge label="Live stream" badgeText="New" scale={0.85} />
-          </div>
+          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
+            <ThinkingOrb state="weaving" size={20} theme="dark" /> Live AI Analysis Stream
+          </h3>
           <pre className="p-4 rounded-xl text-xs shadow-inner h-[280px] overflow-y-auto whitespace-pre-wrap flex flex-col-reverse"
             style={{ background: '#0a0a0a', color: '#4ade80', border: '1px solid #1f2937', fontFamily: 'var(--font-mono)' }}>
             <div>

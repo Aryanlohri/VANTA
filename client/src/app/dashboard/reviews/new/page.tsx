@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FileCode, FolderOpen, ChevronRight, Send, ArrowLeft, ArrowUp, Sparkles, Bot, Cpu } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx } from '@/components/ui/MetalFx';
-import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 import Link from 'next/link';
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
@@ -135,10 +135,7 @@ export default function NewReviewPage() {
         <ArrowLeft size={14} /> Back to Reviews
       </Link>
 
-      <div className="flex items-center justify-between mb-1">
-        <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>New Review</h1>
-        <LiveModeBadge label="Live mode" badgeText="New" />
-      </div>
+      <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>New Review</h1>
       <p className="text-sm mb-8" style={{ color: 'var(--color-text-secondary)' }}>
         Select a repository, choose files, and submit for AI review.
       </p>
@@ -277,7 +274,10 @@ export default function NewReviewPage() {
             </div>
 
             <div>
-              <p className="text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>Files to review</p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>Files to review</p>
+                <AuraBadge scale={0.8}>{`${selectedFiles.length} files`}</AuraBadge>
+              </div>
               <div className="space-y-1">
                 {selectedFiles.map((path) => (
                   <div key={path} className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-lg"

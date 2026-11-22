@@ -9,7 +9,7 @@ import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
 
 import { MetalFx } from '@/components/ui/MetalFx';
-import { LiveModeBadge, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { MetalCircleButton } from '@/components/ui/VibeButtons';
 import { CommandPalette } from '@/components/dashboard/CommandPalette';
 import { ReviewRow } from '@/components/dashboard/ReviewRow';
 import { ShimmerText } from '@/components/ui/ShimmerText';
@@ -120,12 +120,9 @@ export default function DashboardPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
-                Welcome back, <ShimmerText delay={600}>{displayName}</ShimmerText>
-              </h1>
-              <LiveModeBadge label="Live mode" badgeText="New" />
-            </div>
+            <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>
+              Welcome back, <ShimmerText delay={600}>{displayName}</ShimmerText>
+            </h1>
             <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
               {greetingMsg}
             </p>
@@ -187,10 +184,7 @@ export default function DashboardPage() {
         {/* Recent Reviews (Full Width) */}
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <h3 className="text-[12px] uppercase tracking-[0.08em]" style={{ color: 'var(--color-text-muted)' }}>Recent Reviews</h3>
-              <LiveModeBadge label="" badgeText="Live" scale={0.8} />
-            </div>
+            <h3 className="text-[12px] uppercase tracking-[0.08em]" style={{ color: 'var(--color-text-muted)' }}>Recent Reviews</h3>
             {reviews.length > 0 && (
               <Link href="/dashboard/reviews" className="text-[11px] font-medium tracking-wider uppercase transition-colors" style={{ color: 'var(--color-accent-start)' }}>
                 View All ›

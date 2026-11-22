@@ -3,7 +3,6 @@
 
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx } from '@/components/ui/MetalFx';
-import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 
 import { useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -46,7 +45,6 @@ export default function SettingsPage() {
       <PageHeader 
         title="Settings" 
         subtitle="Customize your AI review experience and account preferences."
-        action={<LiveModeBadge label="Live mode" badgeText="New" scale={0.85} />}
       />
 
       {/* Tabs */}
@@ -76,20 +74,6 @@ export default function SettingsPage() {
 
       {activeTab === 'ai' && (
         <div className="space-y-8 animate-fade-in">
-          {/* Live Review Mode */}
-          <section className="p-4 rounded-xl border border-[var(--color-border)] bg-[#0A0A0A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-3">
-                <h4 className="text-sm font-semibold text-[#e8e8e8]">Real-time AI Streaming</h4>
-                <LiveModeBadge label="" badgeText="Live" scale={0.85} />
-              </div>
-              <p className="text-xs text-[#898989] mt-1">
-                Stream token-by-token code analysis in live mode via WebSockets
-              </p>
-            </div>
-            <DarkPill label="Active" chevron={false} isActive={true} />
-          </section>
-          
           {/* Review Strictness */}
           <section>
             <h3 className="text-lg font-bold text-[#e8e8e8] mb-4">Review Strictness</h3>

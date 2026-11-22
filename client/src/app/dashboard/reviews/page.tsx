@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { ReviewRow } from '@/components/dashboard/ReviewRow';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { cn } from '@/lib/utils';
-import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 
 export default function ReviewsPage() {
   const router = useRouter();
@@ -90,15 +90,12 @@ export default function ReviewsPage() {
         title="Reviews"
         subtitle={`${filtered.length} total ${filtered.length === 1 ? 'review' : 'reviews'}`}
         action={
-          <div className="flex items-center gap-3">
-            <LiveModeBadge label="Live mode" badgeText="New" scale={0.85} />
-            <Link href="/dashboard/reviews/new"
-              className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
-            >
-              <Plus size={16} strokeWidth={1.5} />
-              New Review
-            </Link>
-          </div>
+          <Link href="/dashboard/reviews/new"
+            className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
+          >
+            <Plus size={16} strokeWidth={1.5} />
+            New Review
+          </Link>
         }
       />
 

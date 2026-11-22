@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback, MouseEvent as ReactMouseEvent } from 'react';
 import { MetalFx } from '@/components/ui/MetalFx';
-import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { DarkPill } from '@/components/ui/VibeButtons';
 import Link from 'next/link';
 import {
   Shield, Zap, GitBranch, Users, BarChart3, Code2,
@@ -593,7 +593,6 @@ export default function LandingPage() {
             </span>
           </Link>
           <div className="flex items-center gap-6">
-            <LiveModeBadge label="Live mode" badgeText="New" scale={0.85} className="hidden sm:inline-flex" />
             <a href="#features" className="text-xs uppercase transition-colors duration-300"
               style={{ color: '#616161', fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.14em' }}
               onMouseEnter={e => e.currentTarget.style.color = '#898989'}

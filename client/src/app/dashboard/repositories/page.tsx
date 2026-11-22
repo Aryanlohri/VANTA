@@ -11,7 +11,7 @@ import { GlowCard } from '@/components/dashboard/GlowCard';
 import { ScoreRing } from '@/components/dashboard/ScoreRing';
 import { cn } from '@/lib/utils';
 import { MetalFx } from '@/components/ui/MetalFx';
-import { LiveModeBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
 
 const LANG_COLORS: Record<string, string> = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
@@ -115,15 +115,12 @@ export default function RepositoriesPage() {
         title="Repositories"
         subtitle={`${connected.length} connected ${connected.length === 1 ? 'repository' : 'repositories'}`}
         action={
-          <div className="flex items-center gap-3">
-            <LiveModeBadge label="Live sync" badgeText="New" scale={0.85} />
-            <button onClick={loadGithubRepos}
-              className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
-            >
-              <Plus size={16} strokeWidth={1.5} />
-              Connect Repository
-            </button>
-          </div>
+          <button onClick={loadGithubRepos}
+            className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
+          >
+            <Plus size={16} strokeWidth={1.5} />
+            Connect Repository
+          </button>
         }
       />
 
@@ -250,11 +247,10 @@ export default function RepositoriesPage() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      {/* Visibility badge */}
-                      <span className="flex items-center gap-1 text-[10px] font-medium tracking-wider uppercase text-[#616161] bg-white/[0.03] px-2 py-1 rounded-md border border-[var(--color-border)]">
-                        {repo.is_private ? <Lock size={9} /> : <Globe size={9} />}
-                        {repo.is_private ? 'Private' : 'Public'}
-                      </span>
+                      {/* Visibility badge with liquid metal aura styling */}
+                      <AuraBadge scale={0.72}>
+                        {repo.is_private ? 'PRIVATE' : 'PUBLIC'}
+                      </AuraBadge>
 
                       {/* Disconnect */}
                       {confirmDisconnectId === repo.id ? (
