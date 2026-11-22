@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef, useCallback, MouseEvent as ReactMouseEvent } from 'react';
 import { MetalFx } from '@/components/ui/MetalFx';
-import { DarkPill } from '@/components/ui/VibeButtons';
 import Link from 'next/link';
 import {
   Shield, Zap, GitBranch, Users, BarChart3, Code2,
@@ -700,7 +699,7 @@ export default function LandingPage() {
             </p>
 
             {/* CTA Buttons */}
-            <div className="animate-hero-reveal flex flex-wrap items-center gap-4 mb-20" style={{ animationDelay: '0.6s' }}>
+            <div className="animate-hero-reveal flex items-center gap-4 mb-20" style={{ animationDelay: '0.6s' }}>
               <Link href="/login"
                 className="btn-metal btn-magnetic px-8 py-3.5 rounded-xl text-sm uppercase flex items-center gap-3"
                 style={{ fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.08em' }}
@@ -709,12 +708,6 @@ export default function LandingPage() {
               >
                 Start Reviewing
                 <ArrowRight size={14} />
-              </Link>
-              <Link href="/login" className="inline-flex">
-                <DarkPill
-                  label="Agent: Autonomous ⌵"
-                  className="py-3 px-5 text-xs uppercase tracking-wider"
-                />
               </Link>
               <a href="#features"
                 className="px-8 py-3.5 rounded-xl text-sm transition-all duration-300"
