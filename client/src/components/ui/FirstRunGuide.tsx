@@ -79,7 +79,7 @@ export function FirstRunGuide({ reposCount, reviewsCount }: FirstRunGuideProps) 
               <h4 className="text-[13px] font-bold text-[#e8e8e8] mb-1">2. Run a review</h4>
               <p className="text-[12px] text-[#898989] mb-3">Trigger the AI analysis</p>
               {step1Done && !step2Done && (
-                <Link href="/dashboard/reviews/new" className="px-4 py-1.5 bg-white/10 hover:bg-white/15 text-[#e8e8e8] rounded-md text-[11px] font-medium tracking-wide uppercase transition-colors">
+                <Link href="/dashboard/reviews/new" className="px-4 py-1.5 btn-live-badge rounded-full text-[11px] font-semibold tracking-wide uppercase">
                   New Review
                 </Link>
               )}

@@ -91,9 +91,9 @@ export default function ReviewsPage() {
         subtitle={`${filtered.length} total ${filtered.length === 1 ? 'review' : 'reviews'}`}
         action={
           <Link href="/dashboard/reviews/new"
-            className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
+            className="btn-live-badge flex items-center justify-center gap-2 px-5 h-9 rounded-full text-xs font-semibold tracking-wide"
           >
-            <Plus size={16} strokeWidth={1.5} />
+            <Plus size={15} strokeWidth={2.2} />
             New Review
           </Link>
         }

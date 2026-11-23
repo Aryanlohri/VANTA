@@ -111,8 +111,8 @@ export default function DashboardPage() {
               <GitBranch size={14} /> Connect Repo
             </Link>
             <Link href="/dashboard/reviews/new"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium btn-metal transition-transform hover:scale-[1.02]">
-              <Plus size={14} /> New Review
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold btn-live-badge">
+              <Plus size={14} strokeWidth={2.2} /> New Review
             </Link>
           </div>
         </div>

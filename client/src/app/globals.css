@@ -267,6 +267,82 @@ body {
   transform: translateY(-1px);
 }
 
+/* ── Toned Live Badge Button Style (Liquid chrome pill + iridescent edge + atmospheric aura) ── */
+.btn-live-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffffff 0%, #edf1f7 50%, #d8dde8 100%);
+  color: #111114 !important;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(255, 255, 255, 0.4),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.15);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  isolation: isolate;
+}
+
+.btn-live-badge::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.65) 0%, rgba(186, 215, 255, 0.35) 45%, transparent 75%);
+  filter: blur(6px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.btn-live-badge:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6fa 50%, #e2e6f0 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(255, 255, 255, 0.6),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px) scale(1.02);
+}
+
+.btn-live-badge:hover::before {
+  opacity: 1;
+  filter: blur(8px);
+}
+
+.btn-live-badge:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.btn-live-badge svg {
+  color: #111114 !important;
+  stroke: #111114 !important;
+}
+
+/* ── Metal Ring Animations for Circular Button ── */
+@keyframes metal-ring-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes metal-ring-spin-reverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.animate-metal-spin {
+  animation: metal-ring-spin 4s linear infinite;
+}
+
+.animate-metal-spin-reverse {
+  animation: metal-ring-spin-reverse 6s linear infinite;
+}
+
 /* ── Subtle noise texture overlay ── */
 .noise::after {
   content: "";

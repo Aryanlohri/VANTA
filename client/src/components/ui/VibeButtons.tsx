@@ -282,34 +282,73 @@ export const MetalCircleButton = forwardRef<HTMLButtonElement, MetalCircleButton
     ref
   ) => {
     return (
-      <MetalFx
-        variant="circle"
-        preset={preset}
-        theme="dark"
-        strength={strength}
-        innerShadow
-        reflectionTargets={reflectionTargets}
+      <div
+        className="relative inline-flex items-center justify-center shrink-0 group select-none"
         style={{ width: size, height: size }}
-        className="shrink-0 inline-flex"
       >
+        {/* Soft atmospheric halo aura */}
+        <div
+          aria-hidden="true"
+          className="absolute -inset-1 rounded-full pointer-events-none opacity-40 group-hover:opacity-75 blur-md transition-opacity duration-300"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(147, 197, 253, 0.3) 40%, rgba(192, 132, 252, 0.2) 65%, transparent 80%)',
+          }}
+        />
+
+        {/* 1. Continuously rotating iridescent liquid metal ring (Outer chromatic sweep) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full pointer-events-none overflow-hidden p-[1.5px]"
+        >
+          <div
+            className="w-full h-full rounded-full animate-metal-spin"
+            style={{
+              background:
+                'conic-gradient(from 0deg, #ffffff 0deg, #93c5fd 45deg, #c084fc 100deg, #f472b6 150deg, #fef08a 200deg, #38bdf8 260deg, #ffffff 360deg)',
+              filter: 'saturate(1.4) brightness(1.1)',
+            }}
+          />
+        </div>
+
+        {/* 2. Counter-rotating specular sheen for authentic fluid chromatic shimmer */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-[0.5px] rounded-full pointer-events-none overflow-hidden opacity-70 p-[1px]"
+        >
+          <div
+            className="w-full h-full rounded-full animate-metal-spin-reverse"
+            style={{
+              background:
+                'conic-gradient(from 180deg, rgba(255,255,255,0.95) 0deg, transparent 60deg, rgba(147,197,253,0.7) 130deg, transparent 190deg, rgba(244,114,182,0.7) 270deg, rgba(255,255,255,0.95) 360deg)',
+            }}
+          />
+        </div>
+
+        {/* Inner button core */}
         <button
           ref={ref}
           type={props.type || 'button'}
           disabled={disabled}
           aria-label={props['aria-label'] || 'Submit'}
           className={cn(
-            'w-full h-full rounded-full flex items-center justify-center transition-all duration-200 select-none outline-none',
-            'bg-[#131316] hover:bg-[#1a1a1f] active:bg-[#0f0f11] active:scale-95',
+            'relative z-10 rounded-full flex items-center justify-center transition-all duration-200 outline-none',
+            'bg-[#121215] hover:bg-[#19191e] active:bg-[#0c0c0e]',
             'text-white hover:text-white',
-            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),0_2px_6px_rgba(0,0,0,0.6)]',
-            disabled && 'opacity-40 cursor-not-allowed',
+            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.6)]',
+            'group-hover:scale-[1.02] active:scale-95',
+            disabled && 'opacity-40 cursor-not-allowed group-hover:scale-100',
             className
           )}
+          style={{
+            width: size - 3.5,
+            height: size - 3.5,
+          }}
           {...props}
         >
           {icon || <ArrowUp size={16} strokeWidth={2.4} className="text-white" />}
         </button>
-      </MetalFx>
+      </div>
     );
   }
 );

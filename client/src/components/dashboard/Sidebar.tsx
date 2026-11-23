@@ -110,11 +110,11 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
         <div className="p-3 shrink-0 overflow-hidden">
           <Link href="/dashboard/reviews/new"
             className={cn(
-              "btn-metal flex items-center rounded-lg text-xs font-medium tracking-wider uppercase transition-all duration-400 ease-out overflow-hidden relative",
-              !isExpanded ? "w-10 h-10" : "w-full h-10"
+              "btn-live-badge flex items-center rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 ease-out overflow-hidden relative group",
+              !isExpanded ? "w-10 h-10" : "w-full h-10 px-0"
             )}>
             <div className="w-10 h-10 shrink-0 flex items-center justify-center">
-              <Plus size={16} strokeWidth={1.5} />
+              <Plus size={16} strokeWidth={2.2} />
             </div>
             <m.span
               initial={false}
@@ -126,7 +126,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
                 opacity: isExpanded ? { duration: 0.26, delay: 0.12, ease: "easeOut" } : { duration: 0.15, ease: "linear" },
                 x: isExpanded ? { duration: 0.26, delay: 0.12, ease: "easeOut" } : { duration: 0.15, ease: "linear" },
               }}
-              className="whitespace-nowrap absolute left-10"
+              className="whitespace-nowrap absolute left-10 font-bold"
             >
               New Review
             </m.span>
