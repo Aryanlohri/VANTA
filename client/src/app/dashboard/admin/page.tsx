@@ -72,8 +72,8 @@ export default function AdminDashboardPage() {
           <Shield size={20} className="text-green-500" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>Platform Admin</h1>
-          <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>System metrics and user activity overview</p>
+          <h1 className="metal-h1 text-2xl">Platform Admin</h1>
+          <p className="metal-body text-sm">System metrics and user activity overview</p>
         </div>
       </div>
 
