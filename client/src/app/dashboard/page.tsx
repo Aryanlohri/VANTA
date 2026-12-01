@@ -4,11 +4,11 @@ import { useState, useEffect } from 'react';
 import { useReviews } from '@/lib/queries/useReviews';
 import { useConnectedRepos } from '@/lib/queries/useRepos';
 import Link from 'next/link';
-import { GitBranch, FileCode, Plus, BarChart3, Clock, ArrowRight, TrendingUp, Search } from 'lucide-react';
+import { GitBranch, FileCode, BarChart3, Clock, ArrowRight, TrendingUp, Search } from 'lucide-react';
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
-import { MetalFx } from '@/components/ui/MetalFx';
 import { MetalCircleButton } from '@/components/ui/VibeButtons';
 import { CommandPalette } from '@/components/dashboard/CommandPalette';
 import { ReviewRow } from '@/components/dashboard/ReviewRow';
@@ -110,20 +110,17 @@ export default function DashboardPage() {
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-[var(--color-border)] bg-transparent text-[#e8e8e8] hover:bg-white/5 transition-colors">
               <GitBranch size={14} /> Connect Repo
             </Link>
-            <Link href="/dashboard/reviews/new"
-              className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold btn-live-badge">
-              <Plus size={14} strokeWidth={2.2} /> New Review
-            </Link>
+            <NewReviewButton href="/dashboard/reviews/new" animated />
           </div>
         </div>
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>
+            <h1 className="metal-h1 text-2xl mb-1">
               Welcome back, <ShimmerText delay={600}>{displayName}</ShimmerText>
             </h1>
-            <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+            <p className="metal-body text-sm">
               {greetingMsg}
             </p>
           </div>
