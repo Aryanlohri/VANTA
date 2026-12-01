@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { GitBranch, Plus, Search, Star, Globe, Lock, Unplug, X, Check } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
 import { repoApi, reviewApi } from '@/lib/api';
@@ -10,8 +9,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { GlowCard } from '@/components/dashboard/GlowCard';
 import { ScoreRing } from '@/components/dashboard/ScoreRing';
 import { cn } from '@/lib/utils';
-import { MetalFx } from '@/components/ui/MetalFx';
-import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
 const LANG_COLORS: Record<string, string> = {
   JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5',
@@ -247,10 +246,11 @@ export default function RepositoriesPage() {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      {/* Visibility badge with liquid metal aura styling */}
-                      <AuraBadge scale={0.72}>
-                        {repo.is_private ? 'PRIVATE' : 'PUBLIC'}
-                      </AuraBadge>
+                      {/* Visibility badge */}
+                      <span className="flex items-center gap-1 text-[10px] font-medium tracking-wider uppercase text-[#616161] bg-white/[0.03] px-2 py-1 rounded-md border border-[var(--color-border)]">
+                        {repo.is_private ? <Lock size={9} /> : <Globe size={9} />}
+                        {repo.is_private ? 'Private' : 'Public'}
+                      </span>
 
                       {/* Disconnect */}
                       {confirmDisconnectId === repo.id ? (
@@ -342,12 +342,13 @@ export default function RepositoriesPage() {
                     )}
                   </div>
 
-                  <Link
+                  <NewReviewButton
                     href="/dashboard/reviews/new"
-                    className="text-[10px] font-medium tracking-wider uppercase text-[#898989] hover:text-[#e8e8e8] transition-colors bg-white/[0.04] hover:bg-white/[0.08] px-3 py-1.5 rounded-md border border-[var(--color-border)]"
-                  >
-                    Review Now
-                  </Link>
+                    label="Review Now"
+                    icon={null}
+                    size="small"
+                    animated={false}
+                  />
                 </div>
               </GlowCard>
             );

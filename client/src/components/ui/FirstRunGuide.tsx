@@ -5,6 +5,7 @@ import { CheckCircle2, ChevronRight, X, GitFork, Bot, FileText } from 'lucide-re
 import { m, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { enableDemoMode } from '@/lib/demoData';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
 interface FirstRunGuideProps {
   reposCount: number;
@@ -79,9 +80,13 @@ export function FirstRunGuide({ reposCount, reviewsCount }: FirstRunGuideProps) 
               <h4 className="text-[13px] font-bold text-[#e8e8e8] mb-1">2. Run a review</h4>
               <p className="text-[12px] text-[#898989] mb-3">Trigger the AI analysis</p>
               {step1Done && !step2Done && (
-                <Link href="/dashboard/reviews/new" className="px-4 py-1.5 btn-live-badge rounded-full text-[11px] font-semibold tracking-wide uppercase">
-                  New Review
-                </Link>
+                <NewReviewButton
+                  href="/dashboard/reviews/new"
+                  icon={null}
+                  size="small"
+                  animated={false}
+                  className="uppercase"
+                />
               )}
             </div>
 

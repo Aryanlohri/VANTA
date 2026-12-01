@@ -2,15 +2,15 @@
 
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useDebounce } from '@/lib/useDebounce';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { FileCode, Plus, Search } from 'lucide-react';
+import { FileCode, Search } from 'lucide-react';
 import { reviewApi } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ReviewRow } from '@/components/dashboard/ReviewRow';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { cn } from '@/lib/utils';
-import { DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { DarkPill } from '@/components/ui/VibeButtons';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
 export default function ReviewsPage() {
   const router = useRouter();
@@ -90,12 +90,7 @@ export default function ReviewsPage() {
         title="Reviews"
         subtitle={`${filtered.length} total ${filtered.length === 1 ? 'review' : 'reviews'}`}
         action={
-          <Link href="/dashboard/reviews/new"
-            className="btn-live-badge flex items-center justify-center gap-2 px-5 h-9 rounded-full text-xs font-semibold tracking-wide"
-          >
-            <Plus size={15} strokeWidth={2.2} />
-            New Review
-          </Link>
+          <NewReviewButton href="/dashboard/reviews/new" animated />
         }
       />
 
@@ -115,11 +110,12 @@ export default function ReviewsPage() {
               /
             </div>
           </div>
-          <MetalCircleButton
-            size={36}
-            title="Create Review (↑)"
+          <NewReviewButton
+            title="Create Review"
             aria-label="New Review"
+            size="small"
             onClick={() => router.push('/dashboard/reviews/new')}
+            icon={null}
           />
         </div>
         

@@ -6,6 +6,7 @@ import { m, AnimatePresence } from 'framer-motion';
 import { Search, Plus, GitBranch, FileCode, Activity, Shield } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -115,7 +116,20 @@ export function CommandPalette({ open, setOpen }: CommandPaletteProps) {
             
             <div className="max-h-[60vh] overflow-y-auto p-2">
               {options.length > 0 ? (
-                options.map((option, idx) => (
+                options.map((option, idx) => option.id === 'new-review' ? (
+                  <NewReviewButton
+                    key={option.id}
+                    label={option.label}
+                    icon={<Plus size={16} />}
+                    width="full"
+                    size="large"
+                    align="start"
+                    animated={false}
+                    onClick={() => { option.action(); setOpen(false); }}
+                    onMouseEnter={() => setSelectedIndex(idx)}
+                    className="text-left text-sm"
+                  />
+                ) : (
                   <button
                     key={option.id}
                     onClick={() => { option.action(); setOpen(false); }}
