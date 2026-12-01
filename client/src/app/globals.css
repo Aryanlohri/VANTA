@@ -27,6 +27,12 @@
   --shimmer-mid: #b4b4b4;
   --shimmer-peak: #e4e4e4;
   --shimmer-duration: 4.5s;
+
+  /* Metallic Font Color Tokens */
+  --metal-hi: #ffffff;
+  --metal-mid: #c9c9d1;
+  --metal-lo: #8a8a94;
+  --metal-body: #9a9aa3;
 }
 
 /* ============================================
@@ -79,9 +85,13 @@
   --color-best-practice: #4ade80;
 
   /* Font */
-  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', 'Outfit', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-sans: var(--font-sora), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sora), system-ui, -apple-system, sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-sora), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sora), system-ui, -apple-system, sans-serif;
 }
 
 /* ── Global resets ── */
@@ -96,8 +106,10 @@ html {
 
 body {
   background: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
+  color: var(--metal-body);
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -114,19 +126,137 @@ body {
 ::-webkit-scrollbar-thumb { background: #2E2E2E; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #414141; }
 
+/* ── Metallic Typography Utility Classes ── */
+.metal-h1 {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--metal-hi);
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.08));
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .metal-h1 {
+    background-image: linear-gradient(180deg, #fff 0%, #d9d9de 35%, #8e8e96 62%, #e8e8ec 85%, #a0a0a8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Smooth silver gradient across the whole h1 while keeping a subtle fade on the emphasized span */
+  .metal-h1 .gradient-text-bright {
+    background-image: linear-gradient(180deg, #ececf0 0%, #c4c4cc 35%, #7e7e87 62%, #d0d0d8 85%, #8a8a94 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.metal-h2 {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-weight: 500;
+  color: var(--metal-mid);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .metal-h2 {
+    background-image: linear-gradient(180deg, #f4f4f6 0%, #b8b8c0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.metal-body {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-weight: 300;
+  color: var(--metal-body);
+  line-height: 1.7;
+}
+
+.metal-label {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--metal-lo);
+}
+
+.nav-link {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  color: var(--metal-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  transition: color 200ms ease;
+}
+
+.nav-link:hover,
+.nav-link[data-active='true'] {
+  color: var(--metal-hi);
+}
+
+.metal-btn {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  color: var(--metal-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+
+.metal-btn:hover {
+  color: var(--metal-hi);
+}
+
+.btn-get-started,
+.metal-fx-root[data-normalize='true'] .metal-fx-content > a.btn-get-started {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  color: var(--metal-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  background-image: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0) 35%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0) 65%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-position: 150% 0 !important;
+  transition: color 200ms ease, background-position 900ms ease;
+}
+
+.btn-get-started:hover,
+.metal-fx-root[data-normalize='true'] .metal-fx-content > a.btn-get-started:hover {
+  color: var(--metal-hi);
+  background-position: -50% 0 !important;
+}
+
 /* ── Metallic gradient text ── */
 .gradient-text {
-  background: linear-gradient(135deg, #e8e8e8 0%, #898989 40%, #616161 70%, #434343 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--metal-mid);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .gradient-text {
+    background: linear-gradient(135deg, #e8e8e8 0%, #898989 40%, #616161 70%, #434343 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 .gradient-text-bright {
-  background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 30%, #898989 60%, #616161 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--metal-hi);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .gradient-text-bright {
+    background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 30%, #898989 60%, #616161 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 /* ── Glassmorphism card ── */
@@ -249,82 +379,53 @@ body {
 
 /* ── Metallic button ── */
 .btn-metal {
+  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
   background: linear-gradient(145deg, #434343 0%, #2E2E2E 50%, #1a1a1a 100%);
   border: 1px solid #494949;
   border-top-color: #616161;
-  color: #e8e8e8;
+  color: var(--metal-lo);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
   box-shadow:
     0 1px 0 0 rgba(255,255,255,0.05) inset,
     0 4px 12px rgba(0,0,0,0.4);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 200ms ease, background 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .btn-metal:hover {
   background: linear-gradient(145deg, #494949 0%, #343434 50%, #222222 100%);
   border-top-color: #898989;
+  color: var(--metal-hi);
   box-shadow:
     0 1px 0 0 rgba(255,255,255,0.08) inset,
     0 8px 24px rgba(0,0,0,0.5);
   transform: translateY(-1px);
 }
 
-/* ── Toned Live Badge Button Style (Liquid chrome pill + iridescent edge + atmospheric aura) ── */
-.btn-live-badge {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, #ffffff 0%, #edf1f7 50%, #d8dde8 100%);
-  color: #111114 !important;
-  font-weight: 600;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.4),
-    0 0 16px rgba(255, 255, 255, 0.4),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.15);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  isolation: isolate;
-}
-
-.btn-live-badge::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 9999px;
-  background: radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.65) 0%, rgba(186, 215, 255, 0.35) 45%, transparent 75%);
-  filter: blur(6px);
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.7;
-  transition: opacity 0.3s ease, filter 0.3s ease;
-}
-
-.btn-live-badge:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f6fa 50%, #e2e6f0 100%);
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.5),
-    0 0 24px rgba(255, 255, 255, 0.6),
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.12);
-  transform: translateY(-1px) scale(1.02);
-}
-
-.btn-live-badge:hover::before {
-  opacity: 1;
-  filter: blur(8px);
-}
-
-.btn-live-badge:active {
-  transform: translateY(0px) scale(0.98);
-}
-
-.btn-live-badge svg {
-  color: #111114 !important;
-  stroke: #111114 !important;
-}
-
 /* ── Metal Ring Animations for Circular Button ── */
+/* Kept for compatibility with the existing New Review surface class. */
+.btn-metal-flow {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  color: #17191d !important;
+  border: 0;
+  box-shadow: none;
+  transition: transform 180ms ease;
+}
+
+.btn-metal-flow:hover {
+  transform: translateY(-1px);
+}
+
+.btn-metal-flow:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-metal-flow svg {
+  color: #17191d !important;
+  stroke: #17191d !important;
+}
+
 @keyframes metal-ring-spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
@@ -540,12 +641,12 @@ body {
   color: rgba(255,255,255,0.6) !important;
 }
 
-.bento-card:hover h3 {
+.bento-card:hover h3:not(.metal-h2) {
   color: rgba(255,255,255,0.85) !important;
 }
 
 .bento-card:hover p {
-  color: rgba(255,255,255,0.35) !important;
+  color: var(--metal-mid) !important;
 }
 
 /* ── PHASE 4: Magnetic CTA button glow ── */
