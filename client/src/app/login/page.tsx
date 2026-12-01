@@ -45,23 +45,20 @@ export default function LoginPage() {
 
       <div className="w-full max-w-md relative z-10">
         {/* Back link */}
-        <Link href="/" className="inline-flex items-center gap-2 text-xs tracking-wider uppercase mb-8 transition-colors duration-300"
-          style={{ color: '#616161' }}
-          onMouseEnter={e => e.currentTarget.style.color = '#898989'}
-          onMouseLeave={e => e.currentTarget.style.color = '#616161'}>
+        <Link href="/" className="nav-link inline-flex items-center gap-2 text-xs mb-8">
           <ArrowLeft size={12} /> Back
         </Link>
 
         <div className="metal-card p-8 noise relative animate-fade-in-up">
           {/* Logo */}
           <div className="flex items-center gap-3 mb-8">
-            <span className="text-lg tracking-[0.3em] font-light" style={{ color: '#898989' }}>VANTA</span>
+            <span className="text-lg tracking-[0.3em] font-light" style={{ color: '#898989', fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif' }}>VANTA</span>
           </div>
 
-          <h2 className="text-xl font-light tracking-wider mb-2" style={{ color: '#e8e8e8' }}>
+          <h2 className="metal-h2 text-xl tracking-wider mb-2">
             Welcome back
           </h2>
-          <p className="text-sm font-light mb-8" style={{ color: '#616161' }}>
+          <p className="metal-body text-sm mb-8">
             Sign in with GitHub to start reviewing code.
           </p>
 
@@ -69,7 +66,7 @@ export default function LoginPage() {
           <button
             onClick={handleGitHubLogin}
             disabled={loginLoading}
-            className="w-full btn-metal flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl text-sm font-medium tracking-wider uppercase disabled:opacity-40 disabled:cursor-not-allowed mb-3"
+            className="w-full btn-metal flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed mb-3"
           >
             <GitBranch size={18} strokeWidth={1.5} />
             {loginLoading ? 'Redirecting...' : 'Continue with GitHub'}
@@ -77,7 +74,7 @@ export default function LoginPage() {
           
           <button
             onClick={enableDemoMode}
-            className="w-full flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl text-sm font-medium tracking-wider uppercase text-[#898989] border border-[var(--color-border)] hover:text-[#e8e8e8] hover:bg-white/5 transition-colors"
+            className="metal-btn w-full flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl text-sm font-medium border border-[var(--color-border)] hover:bg-white/5"
           >
             Try with sample data
           </button>
@@ -85,7 +82,7 @@ export default function LoginPage() {
           {/* Divider */}
           <div className="my-8 flex items-center">
             <div className="flex-1 h-px" style={{ background: 'var(--color-border)' }} />
-            <span className="px-3 text-[10px] tracking-widest uppercase" style={{ color: '#494949' }}>What you get</span>
+            <span className="metal-label px-3 text-[10px]">What you get</span>
             <div className="flex-1 h-px" style={{ background: 'var(--color-border)' }} />
           </div>
 
