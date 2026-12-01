@@ -11,6 +11,7 @@ import {
 import { useAuthStore } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import Cookies from 'js-cookie';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
 const NAV_ITEMS = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
@@ -107,30 +108,36 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
         </div>
 
         {/* New Review Button */}
-        <div className="p-3 shrink-0 overflow-hidden">
-          <Link href="/dashboard/reviews/new"
+        <div className="p-3 shrink-0 overflow-visible relative">
+          <NewReviewButton
+            href="/dashboard/reviews/new"
+            icon={(
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <Plus size={16} strokeWidth={2.2} />
+              </span>
+            )}
+            label={(
+              <m.span
+                initial={false}
+                animate={{ opacity: isExpanded ? 1 : 0, x: isExpanded ? 0 : -6 }}
+                transition={{
+                  opacity: isExpanded ? { duration: 0.26, delay: 0.12, ease: 'easeOut' } : { duration: 0.15, ease: 'linear' },
+                  x: isExpanded ? { duration: 0.26, delay: 0.12, ease: 'easeOut' } : { duration: 0.15, ease: 'linear' },
+                }}
+                className="whitespace-nowrap font-bold"
+              >
+                New Review
+              </m.span>
+            )}
+            width={isExpanded ? 'full' : 'auto'}
+            size="large"
+            animated={false}
+            aria-label="New Review"
             className={cn(
-              "btn-live-badge flex items-center rounded-full text-xs font-semibold tracking-wider uppercase transition-all duration-300 ease-out overflow-hidden relative group",
-              !isExpanded ? "w-10 h-10" : "w-full h-10 px-0"
-            )}>
-            <div className="w-10 h-10 shrink-0 flex items-center justify-center">
-              <Plus size={16} strokeWidth={2.2} />
-            </div>
-            <m.span
-              initial={false}
-              animate={{ 
-                opacity: isExpanded ? 1 : 0, 
-                x: isExpanded ? 0 : -6
-              }}
-              transition={{
-                opacity: isExpanded ? { duration: 0.26, delay: 0.12, ease: "easeOut" } : { duration: 0.15, ease: "linear" },
-                x: isExpanded ? { duration: 0.26, delay: 0.12, ease: "easeOut" } : { duration: 0.15, ease: "linear" },
-              }}
-              className="whitespace-nowrap absolute left-10 font-bold"
-            >
-              New Review
-            </m.span>
-          </Link>
+              'h-10 overflow-hidden text-xs font-bold uppercase tracking-wider transition-all duration-300 ease-out',
+              isExpanded ? 'px-0' : 'w-10 px-0'
+            )}
+          />
         </div>
 
         {/* Navigation */}
@@ -295,7 +302,11 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
       <div className="md:hidden">
         {/* Mobile Header Toggle */}
         <div className="fixed top-0 left-0 right-0 h-14 bg-[#0a0a0a] border-b border-[var(--color-border)] z-30 flex items-center px-4 justify-between">
-          <Link href="/dashboard" className="text-sm tracking-[0.3em] font-light text-[#898989]">
+          <Link
+            href="/dashboard"
+            className="text-sm tracking-[0.3em] font-light text-[#898989]"
+            style={{ fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif' }}
+          >
             VANTA
           </Link>
           <button onClick={() => setMobileOpen(true)} className="p-2 text-[#e8e8e8]">
