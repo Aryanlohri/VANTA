@@ -226,7 +226,7 @@ export default function ReviewDetailPage() {
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{review.title}</h1>
+          <h1 className="metal-h1 text-xl">{review.title}</h1>
 
       <div className="flex items-center gap-2 mt-2">
         <DarkPill
