@@ -1,6 +1,26 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import type { CSSProperties } from "react";
+import { Sora, JetBrains_Mono, Inter } from "next/font/google";
 import "./globals.css";
+
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-sora",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
+});
+
+const vantaWordmark = Inter({
+  subsets: ["latin"],
+  weight: ["200", "300", "500"],
+  variable: "--font-vanta-wordmark",
+});
 
 export const metadata: Metadata = {
   title: "VANTA — AI Code Intelligence",
@@ -19,16 +39,11 @@ import { Suspense } from 'react';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
-        
-      </head>
+    <html
+      lang="en"
+      className={`dark ${sora.variable} ${jetbrainsMono.variable} ${vantaWordmark.variable}`}
+      style={{ "--font-mono": jetbrainsMono.style.fontFamily } as CSSProperties}
+    >
       <body className="antialiased min-h-screen">
         <div id="vanta-loader" suppressHydrationWarning>
           <canvas id="loader-canvas" suppressHydrationWarning></canvas>
