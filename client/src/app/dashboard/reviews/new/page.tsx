@@ -2,10 +2,10 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileCode, FolderOpen, ChevronRight, Send, ArrowLeft, ArrowUp, Sparkles, Bot, Cpu } from 'lucide-react';
+import { FileCode, FolderOpen, ChevronRight, ArrowLeft, ArrowUp, Sparkles, Bot, Cpu } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
-import { MetalFx } from '@/components/ui/MetalFx';
-import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { AuraBadge, DarkPill } from '@/components/ui/VibeButtons';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 import Link from 'next/link';
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
@@ -130,13 +130,12 @@ export default function NewReviewPage() {
 
   return (
     <div>
-      <Link href="/dashboard/reviews" className="inline-flex items-center gap-2 text-sm mb-6 transition-colors"
-        style={{ color: 'var(--color-text-secondary)' }}>
+      <Link href="/dashboard/reviews" className="nav-link inline-flex items-center gap-2 text-xs mb-6">
         <ArrowLeft size={14} /> Back to Reviews
       </Link>
 
-      <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>New Review</h1>
-      <p className="text-sm mb-8" style={{ color: 'var(--color-text-secondary)' }}>
+      <h1 className="metal-h1 text-2xl mb-1">New Review</h1>
+      <p className="metal-body text-sm mb-8">
         Select a repository, choose files, and submit for AI review.
       </p>
 
@@ -260,14 +259,15 @@ export default function NewReviewPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-zinc-500 hidden sm:inline">Launch</span>
-                  <MetalCircleButton
-                    title="Launch AI Review (↑)"
+                  <NewReviewButton
+                    label="Launch Review"
+                    title="Launch AI Review"
                     aria-label="Launch AI Review"
                     disabled={!title || submitting}
+                    loading={submitting}
+                    animated
                     onClick={submitReview}
-                    reflectionTargets={[autoPillRef]}
-                    icon={submitting ? <ThinkingOrb state="working" size={20} theme="dark" /> : <ArrowUp size={16} strokeWidth={2.4} />}
+                    icon={submitting ? <ThinkingOrb state="working" size={20} theme="dark" /> : <ArrowUp size={15} strokeWidth={2.4} />}
                   />
                 </div>
               </div>
@@ -293,11 +293,14 @@ export default function NewReviewPage() {
                 style={{ background: 'var(--color-bg-hover)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}>
                 Back
               </button>
-              <button onClick={submitReview} disabled={!title || submitting}
-                className="flex-1 btn-metal flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-medium uppercase tracking-wider transition-all disabled:opacity-50">
-                {submitting ? <ThinkingOrb state="working" size={20} theme="dark" /> : <Send size={15} />}
-                {submitting ? 'Submitting...' : 'Submit for AI Review'}
-              </button>
+              <NewReviewButton
+                label={submitting ? 'Submitting...' : 'Submit for AI Review'}
+                icon={null}
+                onClick={submitReview}
+                disabled={!title || submitting}
+                loading={submitting}
+                animated={false}
+              />
             </div>
 
             {submitError && (
