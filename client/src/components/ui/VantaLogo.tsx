@@ -44,6 +44,7 @@ export function VantaLogo({ collapsed, className = '' }: VantaLogoProps) {
             }}
             // Adjusted text size and padding to perfectly align baselines with the 20px SVG
             className="overflow-hidden whitespace-nowrap text-[#e8e8e8] tracking-[0.38em] uppercase font-medium text-[17px] leading-none pt-[3px] -ml-[16px] relative z-10"
+            style={{ fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif' }}
             aria-hidden={collapsed}
           >
             ANTA
