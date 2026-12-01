@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, forwardRef } from 'react';
 import { ArrowUp, ChevronDown, Check } from 'lucide-react';
-import { MetalFx, MetalBadge } from '@/components/ui/MetalFx';
+import { MetalFx, MetalBadge, useMetalBend } from '@/components/ui/MetalFx';
 import { cn } from '@/lib/utils';
 import { AnimatePresence, m } from 'framer-motion';
 
@@ -53,63 +53,7 @@ export function AuraBadge({
 }
 
 // ============================================================================
-// 2. METAL BADGE BUTTON (Button using the white/silver liquid metal badge style)
-// ============================================================================
-
-export interface MetalBadgeButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  children: React.ReactNode;
-  icon?: React.ReactNode;
-  showAura?: boolean;
-  scale?: number;
-}
-
-/**
- * Action button styled using the white/silver liquid-metal pill aesthetic
- * with crisp dark text, fine specular highlights, and an ambient aura glow.
- */
-export const MetalBadgeButton = forwardRef<HTMLButtonElement, MetalBadgeButtonProps>(
-  ({ children, icon, showAura = true, scale = 1, className, disabled, ...props }, ref) => {
-    return (
-      <div className="relative inline-flex items-center justify-center group">
-        {showAura && !disabled && (
-          <div
-            aria-hidden="true"
-            className="absolute -inset-1 rounded-full pointer-events-none opacity-40 group-hover:opacity-75 blur-md transition-opacity duration-300"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.8) 0%, rgba(200, 220, 255, 0.4) 50%, transparent 80%)',
-            }}
-          />
-        )}
-        <button
-          ref={ref}
-          disabled={disabled}
-          className={cn(
-            'relative inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold select-none outline-none transition-all duration-200',
-            'bg-[#ffffff] hover:bg-[#f6f6f8] active:bg-[#eaeaea]',
-            'text-[#19191d] tracking-wide',
-            'border border-white/60',
-            'shadow-[0_2px_10px_rgba(255,255,255,0.25),0_1px_2px_rgba(0,0,0,0.15)]',
-            'hover:shadow-[0_4px_16px_rgba(255,255,255,0.35),0_1px_3px_rgba(0,0,0,0.2)] hover:scale-[1.02]',
-            'active:scale-[0.98]',
-            disabled && 'opacity-40 cursor-not-allowed hover:scale-100 hover:shadow-none',
-            className
-          )}
-          {...props}
-        >
-          {icon && <span className="shrink-0">{icon}</span>}
-          <span>{children}</span>
-        </button>
-      </div>
-    );
-  }
-);
-
-MetalBadgeButton.displayName = 'MetalBadgeButton';
-
-// ============================================================================
-// 3. DARK PILL BUTTON ("Agent ⌵" and "Auto ⌵" from the reference photo)
+// 2. DARK PILL BUTTON ("Agent ⌵" and "Auto ⌵" from the reference photo)
 // ============================================================================
 
 export interface DarkPillOption {
@@ -265,6 +209,7 @@ export interface MetalCircleButtonProps
   preset?: 'chromatic' | 'silver' | 'gold';
   strength?: number;
   size?: number; // width/height in px, default 36
+  metalFx?: boolean;
 }
 
 export const MetalCircleButton = forwardRef<HTMLButtonElement, MetalCircleButtonProps>(
@@ -275,79 +220,64 @@ export const MetalCircleButton = forwardRef<HTMLButtonElement, MetalCircleButton
       preset = 'chromatic',
       strength = 1,
       size = 36,
+      metalFx = false,
       className,
       disabled,
       ...props
     },
     ref
   ) => {
-    return (
-      <div
-        className="relative inline-flex items-center justify-center shrink-0 group select-none"
-        style={{ width: size, height: size }}
+    const metalRef = useRef<HTMLDivElement>(null);
+    useMetalBend(metalRef);
+    const button = (
+      <button
+        ref={ref}
+        type={props.type || 'button'}
+        disabled={disabled}
+        aria-label={props['aria-label'] || 'Submit'}
+        className={cn(
+          'relative z-10 rounded-full flex items-center justify-center transition-all duration-200 outline-none',
+          'bg-[#121215] hover:bg-[#19191e] active:bg-[#0c0c0e]',
+          'text-white hover:text-white',
+          'shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.6)]',
+          'group-hover:scale-[1.02] active:scale-95',
+          disabled && 'opacity-40 cursor-not-allowed group-hover:scale-100',
+          className
+        )}
+        style={{ width: size - 3.5, height: size - 3.5 }}
+        {...props}
       >
-        {/* Soft atmospheric halo aura */}
-        <div
-          aria-hidden="true"
-          className="absolute -inset-1 rounded-full pointer-events-none opacity-40 group-hover:opacity-75 blur-md transition-opacity duration-300"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(147, 197, 253, 0.3) 40%, rgba(192, 132, 252, 0.2) 65%, transparent 80%)',
-          }}
-        />
-
-        {/* 1. Continuously rotating iridescent liquid metal ring (Outer chromatic sweep) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full pointer-events-none overflow-hidden p-[1.5px]"
+        {icon || <ArrowUp size={16} strokeWidth={2.4} className="text-white" />}
+      </button>
+    );
+    if (metalFx) {
+      return (
+        <MetalFx
+          ref={metalRef}
+          variant="circle"
+          preset={preset}
+          theme="dark"
+          strength={strength}
+          innerShadow
+          reflectionTargets={reflectionTargets}
+          className="shrink-0"
+          style={{ width: size, height: size }}
         >
-          <div
-            className="w-full h-full rounded-full animate-metal-spin"
-            style={{
-              background:
-                'conic-gradient(from 0deg, #ffffff 0deg, #93c5fd 45deg, #c084fc 100deg, #f472b6 150deg, #fef08a 200deg, #38bdf8 260deg, #ffffff 360deg)',
-              filter: 'saturate(1.4) brightness(1.1)',
-            }}
-          />
+          {button}
+        </MetalFx>
+      );
+    }
+
+    return (
+      <div className="relative inline-flex items-center justify-center shrink-0 group select-none" style={{ width: size, height: size }}>
+        <div aria-hidden="true" className="absolute -inset-1 rounded-full pointer-events-none opacity-40 group-hover:opacity-75 blur-md transition-opacity duration-300" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(147, 197, 253, 0.3) 40%, rgba(192, 132, 252, 0.2) 65%, transparent 80%)' }} />
+        <div aria-hidden="true" className="absolute inset-0 rounded-full pointer-events-none overflow-hidden p-[1.5px]">
+          <div className="w-full h-full rounded-full animate-metal-spin" style={{ background: 'conic-gradient(from 0deg, #ffffff 0deg, #93c5fd 45deg, #c084fc 100deg, #f472b6 150deg, #fef08a 200deg, #38bdf8 260deg, #ffffff 360deg)', filter: 'saturate(1.4) brightness(1.1)' }} />
         </div>
-
-        {/* 2. Counter-rotating specular sheen for authentic fluid chromatic shimmer */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-[0.5px] rounded-full pointer-events-none overflow-hidden opacity-70 p-[1px]"
-        >
-          <div
-            className="w-full h-full rounded-full animate-metal-spin-reverse"
-            style={{
-              background:
-                'conic-gradient(from 180deg, rgba(255,255,255,0.95) 0deg, transparent 60deg, rgba(147,197,253,0.7) 130deg, transparent 190deg, rgba(244,114,182,0.7) 270deg, rgba(255,255,255,0.95) 360deg)',
-            }}
-          />
+        <div aria-hidden="true" className="absolute inset-[0.5px] rounded-full pointer-events-none overflow-hidden opacity-70 p-[1px]">
+          <div className="w-full h-full rounded-full animate-metal-spin-reverse" style={{ background: 'conic-gradient(from 180deg, rgba(255,255,255,0.95) 0deg, transparent 60deg, rgba(147,197,253,0.7) 130deg, transparent 190deg, rgba(244,114,182,0.7) 270deg, rgba(255,255,255,0.95) 360deg)' }} />
         </div>
-
-        {/* Inner button core */}
-        <button
-          ref={ref}
-          type={props.type || 'button'}
-          disabled={disabled}
-          aria-label={props['aria-label'] || 'Submit'}
-          className={cn(
-            'relative z-10 rounded-full flex items-center justify-center transition-all duration-200 outline-none',
-            'bg-[#121215] hover:bg-[#19191e] active:bg-[#0c0c0e]',
-            'text-white hover:text-white',
-            'shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),0_2px_6px_rgba(0,0,0,0.6)]',
-            'group-hover:scale-[1.02] active:scale-95',
-            disabled && 'opacity-40 cursor-not-allowed group-hover:scale-100',
-            className
-          )}
-          style={{
-            width: size - 3.5,
-            height: size - 3.5,
-          }}
-          {...props}
-        >
-          {icon || <ArrowUp size={16} strokeWidth={2.4} className="text-white" />}
-        </button>
+        {button}
       </div>
     );
   }

@@ -5,9 +5,12 @@ import {
   MetalFx as BaseMetalFx,
   MetalBadge as BaseMetalBadge,
   MetalText as BaseMetalText,
+  setCursorLightConfig,
   useMetalBend,
   useMetalTextReflection,
 } from 'metal-fx';
+
+setCursorLightConfig({ cursor: false });
 
 export const MetalFx = forwardRef<HTMLDivElement, ComponentProps<typeof BaseMetalFx>>(
   (props, ref) => {
