@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback, MouseEvent as ReactMouseEvent } from 'react';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { SiteFooter } from '@/components/marketing/SiteFooter';
 import Link from 'next/link';
 import {
   Shield, Zap, GitBranch, Users, BarChart3, Code2,
@@ -586,22 +587,22 @@ export default function LandingPage() {
           <Link href="/" className="flex items-center gap-3 group">
             <span
               className="text-xl font-extralight"
-              style={{ color: '#898989', fontFamily: 'var(--font-sans)', letterSpacing: '0.35em' }}
+              style={{
+                color: '#898989',
+                fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif',
+                letterSpacing: '0.35em',
+              }}
             >
               VANTA
             </span>
           </Link>
           <div className="flex items-center gap-6">
-            <a href="#features" className="text-xs uppercase transition-colors duration-300"
-              style={{ color: '#616161', fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.14em' }}
-              onMouseEnter={e => e.currentTarget.style.color = '#898989'}
-              onMouseLeave={e => e.currentTarget.style.color = '#616161'}
-            >
+            <a href="#features" className="nav-link text-xs font-medium">
               Features
             </a>
             <MetalFx preset="chromatic" theme="dark" strength={0.9}>
               <Link href="/login"
-                className="px-5 py-2 rounded-lg text-xs font-medium tracking-wider uppercase text-[#e8e8e8]"
+                className="btn-get-started px-5 py-2 rounded-lg text-xs font-medium"
               >
                 Get Started
               </Link>
@@ -631,15 +632,11 @@ export default function LandingPage() {
 
             {/* Badge / Eyebrow */}
             <div
-              className="hero-eyebrow inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs uppercase mb-10"
+              className="hero-eyebrow metal-label inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs mb-10"
               style={{
                 background: 'rgba(137,137,137,0.06)',
                 border: '1px solid rgba(137,137,137,0.12)',
-                color: '#898989',
                 opacity: 0,
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 500,
-                letterSpacing: '0.14em',
               }}
             >
               <Eye size={12} />
@@ -651,7 +648,7 @@ export default function LandingPage() {
               className="vanta-wordmark text-7xl md:text-8xl lg:text-9xl font-extralight mb-8"
               style={{
                 letterSpacing: '0.2em',
-                fontFamily: 'var(--font-sans)',
+                fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif',
               }}
             >
               {['V', 'A', 'N', 'T', 'A'].map((letter, i) => (
@@ -673,25 +670,19 @@ export default function LandingPage() {
 
             {/* Tagline */}
             <p
-              className="animate-hero-reveal text-lg md:text-xl max-w-xl mb-6"
+              className="animate-hero-reveal metal-body text-lg md:text-xl max-w-xl mb-6"
               style={{
                 animationDelay: '0.4s',
-                color: '#8B8B8B',
                 lineHeight: 1.8,
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 300,
               }}
             >
               Push code. Get expert-level feedback in seconds.
             </p>
             <p
-              className="animate-hero-reveal text-sm max-w-lg mb-14"
+              className="animate-hero-reveal metal-body text-sm max-w-lg mb-14"
               style={{
                 animationDelay: '0.5s',
-                color: '#616161',
                 lineHeight: 1.8,
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 300,
               }}
             >
               Detect bugs, security vulnerabilities, and performance issues —
@@ -773,10 +764,10 @@ export default function LandingPage() {
       <section className="scroll-reveal relative py-28 px-6" style={{ zIndex: 1 }}>
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-2xl md:text-3xl mb-4" style={{ color: '#e8e8e8', fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '-0.02em' }}>
+            <h2 className="metal-h2 text-2xl md:text-3xl mb-4" style={{ letterSpacing: '-0.02em' }}>
               See it in action
             </h2>
-            <p className="text-sm" style={{ color: '#616161', fontFamily: 'var(--font-sans)', fontWeight: 300 }}>
+            <p className="metal-body text-sm">
               Real-time AI analysis as you push your code
             </p>
           </div>
@@ -868,27 +859,13 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto">
           {/* Section header */}
           <div className="text-center">
-            <div style={{
-              fontSize: '10px',
-              letterSpacing: '0.14em',
-              color: 'rgba(255,255,255,0.2)',
-              marginBottom: '14px',
-              textTransform: 'uppercase' as const,
-              fontFamily: 'var(--font-sans)',
-              fontWeight: 500,
-            }}>
+            <div className="metal-label text-[10px] mb-[14px]">
               Features
             </div>
-            <h2 className="text-2xl md:text-3xl mb-4" style={{ color: '#e8e8e8', fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '-0.02em', fontSize: '26px' }}>
+            <h2 className="metal-h2 text-2xl md:text-3xl mb-4" style={{ letterSpacing: '-0.02em', fontSize: '26px' }}>
               Built for developers who ship
             </h2>
-            <p style={{
-              fontSize: '12px',
-              color: 'rgba(255,255,255,0.25)',
-              marginBottom: '36px',
-              fontFamily: 'var(--font-sans)',
-              fontWeight: 300,
-            }}>
+            <p className="metal-body text-[12px] mb-[36px]">
               Everything you need for faster, safer, and cleaner code — in one place.
             </p>
           </div>
@@ -953,30 +930,28 @@ export default function LandingPage() {
                 </div>
 
                 {/* Title */}
-                <h3 style={{
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  color: 'rgba(255,255,255,0.68)',
-                  marginBottom: '5px',
-                  fontFamily: 'var(--font-sans)',
-                  position: 'relative',
-                  zIndex: 2,
-                  transition: 'color 0.4s ease',
-                }}>
+                <h3
+                  className="metal-h2"
+                  style={{
+                    fontSize: '12px',
+                    marginBottom: '5px',
+                    position: 'relative',
+                    zIndex: 2,
+                  }}
+                >
                   {feature.title}
                 </h3>
 
                 {/* Body */}
-                <p style={{
-                  fontSize: '11px',
-                  color: 'rgba(255,255,255,0.25)',
-                  lineHeight: 1.6,
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: 300,
-                  position: 'relative',
-                  zIndex: 2,
-                  transition: 'color 0.4s ease',
-                }}>
+                <p
+                  className="metal-body"
+                  style={{
+                    fontSize: '11px',
+                    lineHeight: 1.6,
+                    position: 'relative',
+                    zIndex: 2,
+                  }}
+                >
                   {feature.desc}
                 </p>
 
@@ -1006,12 +981,12 @@ export default function LandingPage() {
          ═══════════════════════════════════════════ */}
       <section className="scroll-reveal relative py-32 px-6" style={{ zIndex: 1 }}>
         <div className="max-w-xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl mb-6"
-            style={{ color: '#e8e8e8', fontFamily: 'var(--font-display)', fontWeight: 400, letterSpacing: '-0.01em' }}>
+          <h2 className="metal-h2 text-3xl md:text-4xl mb-6"
+            style={{ letterSpacing: '-0.01em' }}>
             Ship better code,{' '}
             <span className="gradient-text-bright">today</span>
           </h2>
-          <p className="text-sm mb-10" style={{ color: '#616161', lineHeight: 1.8, fontFamily: 'var(--font-sans)', fontWeight: 300 }}>
+          <p className="metal-body text-sm mb-10" style={{ lineHeight: 1.8 }}>
             Connect your GitHub account and get your first AI review in under 60 seconds.
           </p>
           <Link href="/login"
@@ -1030,92 +1005,7 @@ export default function LandingPage() {
       {/* ═══════════════════════════════════════════
           FOOTER — Enhanced
          ═══════════════════════════════════════════ */}
-      <footer className="relative py-16 px-6" style={{ zIndex: 1, borderTop: '1px solid rgba(46,46,46,0.3)' }}>
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-14">
-            {/* Brand column */}
-            <div className="col-span-2 md:col-span-1">
-              <span className="text-sm font-extralight" style={{ color: '#616161', fontFamily: 'var(--font-sans)', letterSpacing: '0.3em' }}>VANTA</span>
-              <p className="mt-3 text-[11px]" style={{ color: '#333333', lineHeight: 1.7, fontFamily: 'var(--font-sans)', fontWeight: 300 }}>
-                AI-powered code intelligence.<br />Ship safer, ship faster.
-              </p>
-            </div>
-
-            {/* Product column */}
-            <div>
-              <h4 style={{
-                fontSize: '10px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase' as const,
-                color: 'rgba(255,255,255,0.2)',
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 500,
-                marginBottom: '12px',
-              }}>Product</h4>
-              {['Features', 'Pricing', 'Integrations', 'Changelog'].map(item => (
-                <a key={item} href="#" className="block text-[11px] mb-2 transition-colors duration-300"
-                  style={{ color: '#414141', fontFamily: 'var(--font-sans)', fontWeight: 300 }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#898989'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#414141'}
-                >{item}</a>
-              ))}
-            </div>
-
-            {/* Resources column */}
-            <div>
-              <h4 style={{
-                fontSize: '10px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase' as const,
-                color: 'rgba(255,255,255,0.2)',
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 500,
-                marginBottom: '12px',
-              }}>Resources</h4>
-              {['Documentation', 'API Reference', 'Blog', 'Support'].map(item => (
-                <a key={item} href="#" className="block text-[11px] mb-2 transition-colors duration-300"
-                  style={{ color: '#414141', fontFamily: 'var(--font-sans)', fontWeight: 300 }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#898989'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#414141'}
-                >{item}</a>
-              ))}
-            </div>
-
-            {/* Company column */}
-            <div>
-              <h4 style={{
-                fontSize: '10px',
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase' as const,
-                color: 'rgba(255,255,255,0.2)',
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 500,
-                marginBottom: '12px',
-              }}>Company</h4>
-              {['About', 'Careers', 'Privacy', 'Terms'].map(item => (
-                <a key={item} href="#" className="block text-[11px] mb-2 transition-colors duration-300"
-                  style={{ color: '#414141', fontFamily: 'var(--font-sans)', fontWeight: 300 }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#898989'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#414141'}
-                >{item}</a>
-              ))}
-            </div>
-          </div>
-
-          {/* Footer bottom bar */}
-          <div className="h-px w-full mb-8" style={{
-            background: 'linear-gradient(90deg, transparent, rgba(137,137,137,0.1), transparent)',
-          }} />
-          <div className="flex items-center justify-between">
-            <span className="text-[10px]" style={{ color: '#2E2E2E', fontFamily: 'var(--font-sans)', fontWeight: 300, letterSpacing: '0.06em' }}>
-              © {new Date().getFullYear()} VANTA. All rights reserved.
-            </span>
-            <span className="text-[10px]" style={{ color: '#2E2E2E', fontFamily: 'var(--font-sans)', fontWeight: 300, letterSpacing: '0.06em' }}>
-              Built with precision for developers
-            </span>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
