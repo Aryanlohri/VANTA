@@ -904,7 +904,7 @@ export default function LandingPage() {
                     borderRadius: '20px',
                     padding: '2px 8px',
                     textTransform: 'uppercase' as const,
-                    fontFamily: 'var(--font-sans)',
+                    fontFamily: 'var(--font-mono)',
                     fontWeight: 500,
                   }}>
                     Core
