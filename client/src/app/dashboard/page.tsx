@@ -36,6 +36,7 @@ export default function DashboardPage() {
   const [initialReviews, setInitialReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
   const reviews = useLiveReviews(initialReviews);
 
@@ -68,7 +69,7 @@ export default function DashboardPage() {
     ? Math.round(reviews.filter((r: any) => r.overall_score).reduce((a: number, r: any) => a + r.overall_score, 0) / (reviews.filter((r: any) => r.overall_score).length || 1))
     : null;
     
-  const thisWeekCount = reviews.filter((r: any) => new Date(r.created_at) > new Date(Date.now() - 7 * 86400000)).length;
+  const thisWeekCount = reviews.filter((r: any) => new Date(r.created_at).getTime() > nowMs - 7 * 86400000).length;
 
   const stats = [
     { id: 'repos', icon: GitBranch, label: 'Connected Repos', value: repos.length, color: '#6366f1', delta: '+1' },
