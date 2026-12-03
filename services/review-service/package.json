@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@aicr/shared": "*",
+    "axios": "^1.7.9",
     "express": "^4.21.2",
     "cors": "^2.8.5",
     "helmet": "^8.0.0",
