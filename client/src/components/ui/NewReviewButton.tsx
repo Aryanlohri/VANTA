@@ -121,6 +121,7 @@ export function NewReviewButton({
   }, [animated]);
 
   const buttonClassName = cn(
+    'btn-get-started',
     styles.button,
     size === 'small' && styles.small,
     size === 'large' && styles.large,
