@@ -185,7 +185,7 @@ export default function RepositoriesPage() {
       {/* Connected repos */}
       {loading ? (
         <div className="grid md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map((i) => <Skeleton className="h-[160px] w-full rounded-[16px]" />)}
+          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[160px] w-full rounded-[16px]" />)}
         </div>
       ) : filteredConnected.length === 0 ? (
         <div className="text-center py-16 px-6">
