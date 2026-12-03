@@ -75,7 +75,7 @@ export function SiteFooter() {
                     className="block text-[11px] mb-2 transition-colors duration-200 text-[var(--metal-lo)] hover:text-[var(--metal-hi)]"
                     style={{
                       color: isActive ? 'var(--metal-mid)' : undefined,
-                      fontFamily: 'var(--font-sora), system-ui, sans-serif',
+                      fontFamily: 'var(--font-sans)',
                       fontWeight: isActive ? 400 : 300,
                     }}
                   >
