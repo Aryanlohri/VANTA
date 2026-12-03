@@ -70,7 +70,7 @@ export function NewReviewButton({
   href,
   onClick,
   label = 'New Review',
-  icon = <Plus size={14} strokeWidth={2.2} />,
+  icon = <Plus size={14} strokeWidth={1.8} />,
   size = 'medium',
   width = 'auto',
   align = 'center',
