@@ -1,5 +1,5 @@
-
 'use client';
+
 import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -9,18 +9,18 @@ export function TopProgressBar() {
   const [isNavigating, setIsNavigating] = useState(false);
 
   useEffect(() => {
-    // In Next.js App Router, navigation is mostly instant and streamed.
-    // If we wanted to accurately track the fetch we would bind to a custom router,
-    // but a simple visual effect for route changes satisfies the requirement.
-    setIsNavigating(true);
-    const t1 = setTimeout(() => setIsNavigating(false), 300);
-    return () => clearTimeout(t1);
+    const startTimer = setTimeout(() => setIsNavigating(true), 0);
+    const stopTimer = setTimeout(() => setIsNavigating(false), 300);
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(stopTimer);
+    };
   }, [pathname, searchParams]);
 
   if (!isNavigating) return null;
 
   return (
-    <div className="fixed top-0 left-0 w-full h-[1px] z-[100] bg-transparent">
+    <div className="fixed top-0 left-0 w-full h-[1px] z-[100] bg-transparent pointer-events-none">
       <div className="h-full bg-[#e8e8e8] w-full origin-left animate-progress" />
       <style jsx>{`
         @keyframes progress {
@@ -29,7 +29,7 @@ export function TopProgressBar() {
           100% { transform: scaleX(1); opacity: 0; }
         }
         .animate-progress {
-          animation: progress 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+          animation: progress 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
       `}</style>
     </div>
