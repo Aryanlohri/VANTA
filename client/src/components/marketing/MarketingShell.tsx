@@ -86,10 +86,10 @@ export function MarketingShell({
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 group shrink-0">
             <span
-              className="text-xl font-extralight transition-colors duration-300 group-hover:text-[#c8c8c8]"
+              className="text-xl font-light transition-colors duration-300 group-hover:text-[#c8c8c8]"
               style={{
                 color: '#898989',
-                fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif',
+                fontFamily: 'var(--font-vanta-wordmark)',
                 letterSpacing: '0.35em',
               }}
             >
