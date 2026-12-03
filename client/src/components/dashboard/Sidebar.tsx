@@ -305,7 +305,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
           <Link
             href="/dashboard"
             className="text-sm tracking-[0.3em] font-light text-[#898989]"
-            style={{ fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif' }}
+            style={{ fontFamily: 'var(--font-vanta-wordmark)' }}
           >
             VANTA
           </Link>
