@@ -1,33 +1,42 @@
 'use client';
-import { useState, useEffect } from 'react';
+
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { WifiOff, Wifi } from 'lucide-react';
 import { AnimatePresence, m } from 'framer-motion';
 
+function subscribeConnectivity(callback: () => void) {
+  window.addEventListener('online', callback);
+  window.addEventListener('offline', callback);
+  return () => {
+    window.removeEventListener('online', callback);
+    window.removeEventListener('offline', callback);
+  };
+}
+
 export function ConnectivityBanner() {
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = useSyncExternalStore(
+    subscribeConnectivity,
+    () => navigator.onLine,
+    () => true
+  );
   const [showRestored, setShowRestored] = useState(false);
 
   useEffect(() => {
-    // Only run in browser
-    if (typeof window === 'undefined') return;
-    
-    setIsOnline(navigator.onLine);
-
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const handleOnline = () => {
-      setIsOnline(true);
       setShowRestored(true);
-      setTimeout(() => setShowRestored(false), 3000);
+      clearTimeout(timer);
+      timer = setTimeout(() => setShowRestored(false), 3000);
     };
-    
     const handleOffline = () => {
-      setIsOnline(false);
+      clearTimeout(timer);
       setShowRestored(false);
     };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
-
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
