@@ -47,10 +47,10 @@ export function SiteFooter() {
           <div className="col-span-2 md:col-span-1">
             <Link
               href="/"
-              className="text-sm font-extralight transition-colors duration-300 hover:text-[#898989]"
+              className="text-sm font-light transition-colors duration-300 hover:text-[#898989]"
               style={{
                 color: '#616161',
-                fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif',
+                fontFamily: 'var(--font-vanta-wordmark)',
                 letterSpacing: '0.3em',
               }}
             >
