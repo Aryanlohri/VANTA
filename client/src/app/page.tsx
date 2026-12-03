@@ -693,7 +693,7 @@ export default function LandingPage() {
             <div className="animate-hero-reveal flex items-center gap-4 mb-20" style={{ animationDelay: '0.6s' }}>
               <Link href="/login"
                 className="btn-metal btn-magnetic px-8 py-3.5 rounded-xl text-sm uppercase flex items-center gap-3"
-                style={{ fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.08em' }}
+                style={{ fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '0.08em' }}
                 onMouseMove={handleMagneticMove}
                 onMouseLeave={handleMagneticLeave}
               >
@@ -703,7 +703,7 @@ export default function LandingPage() {
               <a href="#features"
                 className="px-8 py-3.5 rounded-xl text-sm transition-all duration-300"
                 style={{
-                  fontFamily: 'var(--font-sans)',
+                  fontFamily: 'var(--font-display)',
                   fontWeight: 400,
                   letterSpacing: '0.04em',
                   color: '#616161',
