@@ -147,7 +147,7 @@ export default function ReviewsPage() {
       {/* Reviews list */}
       {loading ? (
         <div className="space-y-[12px]">
-          {[1, 2, 3, 4, 5].map((i) => <Skeleton className="h-[68px] w-full rounded-[16px]" />)}
+          {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[68px] w-full rounded-[16px]" />)}
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 px-6">
