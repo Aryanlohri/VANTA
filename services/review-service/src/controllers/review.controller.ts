@@ -372,6 +372,7 @@ export const ReviewController = {
           content: file.content,
           language: file.language || null,
           mode: fullReview.mode || 'standard',
+          relatedFiles: buildRelatedFileContexts(fullReview.files, file.file_path),
         });
       }
 
