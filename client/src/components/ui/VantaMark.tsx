@@ -1,36 +1,41 @@
 'use client';
 
-import { useId, useState, useEffect, useRef } from 'react';
+import { useId, useState, useEffect, useRef, useSyncExternalStore } from 'react';
 
 interface VantaMarkProps {
   size?: number;
   className?: string;
 }
 
+function subscribeReducedMotion(callback: () => void) {
+  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mediaQuery.addEventListener('change', callback);
+  return () => mediaQuery.removeEventListener('change', callback);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export function VantaMark({ size = 28, className = '' }: VantaMarkProps) {
   const gradientId = useId();
-  const [shouldAnimate, setShouldAnimate] = useState(true);
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false
+  );
+  const [isVisible, setIsVisible] = useState(true);
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    // Respect prefers-reduced-motion
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mediaQuery.matches) {
-      setShouldAnimate(false);
-      return;
-    }
+    if (reducedMotion) return;
 
-    // Pause when offscreen or tab hidden
     const handleVisibility = () => {
       if (document.hidden) {
-        setShouldAnimate(false);
-      } else {
-        // Re-check intersection
-        if (svgRef.current) {
-          const rect = svgRef.current.getBoundingClientRect();
-          const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-          setShouldAnimate(isVisible);
-        }
+        setIsVisible(false);
+      } else if (svgRef.current) {
+        const rect = svgRef.current.getBoundingClientRect();
+        setIsVisible(rect.top < window.innerHeight && rect.bottom > 0);
       }
     };
 
@@ -39,7 +44,7 @@ export function VantaMark({ size = 28, className = '' }: VantaMarkProps) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          setShouldAnimate(entry.isIntersecting && !document.hidden);
+          setIsVisible(entry.isIntersecting && !document.hidden);
         });
       },
       { threshold: 0 }
@@ -53,7 +58,9 @@ export function VantaMark({ size = 28, className = '' }: VantaMarkProps) {
       document.removeEventListener('visibilitychange', handleVisibility);
       observer.disconnect();
     };
-  }, []);
+  }, [reducedMotion]);
+
+  const shouldAnimate = !reducedMotion && isVisible;
 
   return (
     <svg
@@ -94,7 +101,6 @@ export function VantaMark({ size = 28, className = '' }: VantaMarkProps) {
           )}
         </linearGradient>
       </defs>
-      {/* Clean SVG polygon for 'V' */}
       <polygon
         points="2,2 12,22 22,2 17,2 12,12 7,2"
         fill={`url(#${gradientId})`}
