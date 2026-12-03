@@ -124,7 +124,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
                   opacity: isExpanded ? { duration: 0.26, delay: 0.12, ease: 'easeOut' } : { duration: 0.15, ease: 'linear' },
                   x: isExpanded ? { duration: 0.26, delay: 0.12, ease: 'easeOut' } : { duration: 0.15, ease: 'linear' },
                 }}
-                className="whitespace-nowrap font-bold"
+                className="whitespace-nowrap font-medium"
               >
                 New Review
               </m.span>
