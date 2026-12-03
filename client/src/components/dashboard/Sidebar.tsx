@@ -134,7 +134,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
             animated={false}
             aria-label="New Review"
             className={cn(
-              'h-10 overflow-hidden text-xs font-bold uppercase tracking-wider transition-all duration-300 ease-out',
+              'h-10 overflow-hidden text-[11px] font-medium uppercase tracking-[0.18em] transition-all duration-300 ease-out',
               isExpanded ? 'px-0' : 'w-10 px-0'
             )}
           />
