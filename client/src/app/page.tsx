@@ -586,10 +586,10 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <span
-              className="text-xl font-extralight"
+              className="text-xl font-light"
               style={{
                 color: '#898989',
-                fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif',
+                fontFamily: 'var(--font-vanta-wordmark)',
                 letterSpacing: '0.35em',
               }}
             >
