@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { GlowCard } from '../dashboard/GlowCard';
 import { CheckCircle2, ChevronRight, X, GitFork, Bot, FileText } from 'lucide-react';
 import { m, AnimatePresence } from 'framer-motion';
@@ -12,24 +12,27 @@ interface FirstRunGuideProps {
   reviewsCount: number;
 }
 
+const emptySubscribe = () => () => {};
+
 export function FirstRunGuide({ reposCount, reviewsCount }: FirstRunGuideProps) {
-  const [dismissed, setDismissed] = useState(true); // default true to prevent flash
-  
-  useEffect(() => {
-    setDismissed(localStorage.getItem('vanta_first_run_dismissed') === 'true');
-  }, []);
+  const storedDismissed = useSyncExternalStore(
+    emptySubscribe,
+    () => localStorage.getItem('vanta_first_run_dismissed') === 'true',
+    () => true
+  );
+  const [dismissedLocal, setDismissedLocal] = useState(false);
 
   const handleDismiss = () => {
     localStorage.setItem('vanta_first_run_dismissed', 'true');
-    setDismissed(true);
+    setDismissedLocal(true);
   };
 
   const step1Done = reposCount > 0;
   const step2Done = reviewsCount > 0;
   // Step 3 is reading the report (implicit once review is done, user will naturally click it)
-  const isComplete = step2Done; 
+  const isComplete = step2Done;
 
-  if (dismissed || isComplete) return null;
+  if (storedDismissed || dismissedLocal || isComplete) return null;
 
   return (
     <AnimatePresence>
