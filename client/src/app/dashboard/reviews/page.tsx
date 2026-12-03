@@ -165,9 +165,9 @@ export default function ReviewsPage() {
         </div>
       ) : (
         <div className="space-y-[12px] stagger">
-          {filtered.map((review: any) => (
+          {filtered.map((review: any, index: number) => (
             <ReviewRow 
-              key={review.id} 
+              key={review.id ?? `review-${index}`} 
               review={review} 
               allReviews={reviews} 
               showDelete={true}
