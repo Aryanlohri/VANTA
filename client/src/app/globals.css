@@ -382,7 +382,7 @@ body {
 
 /* ── Metallic button ── */
 .btn-metal {
-  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   background: linear-gradient(145deg, #434343 0%, #2E2E2E 50%, #1a1a1a 100%);
   border: 1px solid #494949;
   border-top-color: #616161;
