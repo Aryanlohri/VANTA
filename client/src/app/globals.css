@@ -130,9 +130,9 @@ body {
 
 /* ── Metallic Typography Utility Classes ── */
 .metal-h1 {
-  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--metal-hi);
   filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.08));
 }
