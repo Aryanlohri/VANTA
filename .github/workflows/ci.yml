@@ -6,38 +6,65 @@ on:
   pull_request:
     branches: [ "main" ]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: |
-        rm -f package-lock.json
-        npm install
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Build shared package
-      run: npm run build --workspace=packages/shared
+      - name: Build shared package
+        run: npm run build --workspace=packages/shared
 
-    - name: Type check microservices
-      run: |
-        npm run build --workspace=services/api-gateway
-        npm run build --workspace=services/auth-service
-        npm run build --workspace=services/repository-service
-        npm run build --workspace=services/review-service
-        npm run build --workspace=services/ai-service
+      - name: Type check and build microservices
+        run: |
+          npm run build --workspace=services/api-gateway
+          npm run build --workspace=services/auth-service
+          npm run build --workspace=services/repository-service
+          npm run build --workspace=services/review-service
+          npm run build --workspace=services/ai-service
 
-    - name: Build Next.js Client
-      run: npm run build --workspace=client
-      env:
-        NEXT_TELEMETRY_DISABLED: 1
+      - name: Type check Next.js client
+        run: npx tsc -p client/tsconfig.json --noEmit
 
-    - name: Run Tests
-      run: npm run test
+      - name: Lint core client and AI modules
+        run: |
+          npx --workspace=client eslint \
+            src/app/layout.tsx \
+            src/app/dashboard/layout.tsx \
+            src/components/ui/MetalFx.tsx \
+            src/components/ui/NewReviewButton.tsx \
+            src/components/ui/VantaLoader.tsx \
+            src/components/ui/VantaLogo.tsx \
+            src/components/ui/VantaMark.tsx \
+            src/components/ui/PageTransition.tsx \
+            src/components/ui/TopProgressBar.tsx \
+            src/components/marketing/MarketingShell.tsx \
+            src/components/marketing/SiteFooter.tsx \
+            src/lib/assetPreloader.ts \
+            src/lib/preloadEditor.ts \
+            src/lib/utils.test.ts
+
+      - name: Build Next.js Client
+        run: npm run build --workspace=client
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Run Unit Tests
+        run: npm run test
+
+      - name: Deployment Readiness Check
+        run: npm run check:deploy
