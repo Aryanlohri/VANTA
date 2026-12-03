@@ -113,7 +113,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
             href="/dashboard/reviews/new"
             icon={(
               <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Plus size={16} strokeWidth={2.2} />
+                <Plus size={15} strokeWidth={1.8} />
               </span>
             )}
             label={(
