@@ -1,11 +1,12 @@
-
 'use client';
+
+import { useSyncExternalStore } from 'react';
 import { isDemoMode, disableDemoMode } from '@/lib/demoData';
-import { useEffect, useState } from 'react';
+
+const emptySubscribe = () => () => {};
 
 export function DemoBanner() {
-  const [demo, setDemo] = useState(false);
-  useEffect(() => setDemo(isDemoMode()), []);
+  const demo = useSyncExternalStore(emptySubscribe, isDemoMode, () => false);
   if (!demo) return null;
   return (
     <div className="bg-[#0a0a0a] border-b border-[var(--color-border)] py-1.5 px-6 flex items-center justify-between">
