@@ -206,6 +206,12 @@ export interface JwtPayload {
 
 // ---- Queue Jobs ----
 
+export interface RelatedFileContext {
+  path: string;
+  language: string | null;
+  summary: string;
+}
+
 export interface ReviewJobData {
   reviewId: string;
   fileId: string;
@@ -214,6 +220,7 @@ export interface ReviewJobData {
   language: string | null;
   mode?: string;
   customInstructions?: string;
+  relatedFiles?: RelatedFileContext[];
 }
 
 export interface ReviewJobResult {
