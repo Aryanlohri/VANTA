@@ -171,22 +171,22 @@ body {
 }
 
 .metal-body {
-  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
   font-weight: 300;
   color: var(--metal-body);
-  line-height: 1.7;
+  line-height: 1.72;
 }
 
 .metal-label {
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  font-weight: 400;
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   color: var(--metal-lo);
 }
 
 .nav-link {
-  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   color: var(--metal-lo);
   text-transform: uppercase;
   letter-spacing: 0.16em;
