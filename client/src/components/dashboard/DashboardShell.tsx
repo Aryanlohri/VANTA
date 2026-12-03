@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { MotionConfig } from 'framer-motion';
 import { useAuthStore } from '@/lib/auth';
 import { Sidebar } from './Sidebar';
@@ -16,6 +16,7 @@ interface DashboardShellProps {
 
 export function DashboardShell({ children, defaultCollapsed }: DashboardShellProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { isAuthenticated, isLoading, loadUser } = useAuthStore();
   
   const [collapsed, setCollapsedState] = useState(defaultCollapsed);
@@ -38,8 +39,9 @@ export function DashboardShell({ children, defaultCollapsed }: DashboardShellPro
 
   // Close mobile drawer on route change
   useEffect(() => {
-    setMobileOpen(false);
-  }, [children]);
+    const id = requestAnimationFrame(() => setMobileOpen(false));
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
 
   // Handle ESC to close drawer
   useEffect(() => {
