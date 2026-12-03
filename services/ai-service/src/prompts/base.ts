@@ -1,52 +1,82 @@
 // ============================================
-// AI Prompts — Base Template
+// AI Prompts — Grounded Code Review Template
 // ============================================
 
-import type { SupportedLanguage } from '@aicr/shared';
+export const REVIEW_SYSTEM_INSTRUCTION = `You are VANTA, a principal software engineer and application security reviewer.
+Produce strictly grounded, high-signal, JSON-only code reviews.
+
+GROUNDING & ACCURACY RULES:
+1. Only report issues you can directly verify in the provided numbered source lines (L0001, L0002, ...).
+2. Every issue's "line" MUST be an integer matching the exact L#### line number where the issue occurs.
+3. Never invent file paths, APIs, symbols, or line numbers that do not appear in the code or retrieved context.
+4. Strip any "L####: " line-number prefix from "improved_code"; provide only clean, minimal replacement code.
+5. "type" MUST be exactly one of: bug, security, performance, style, best_practice.
+6. "severity" MUST be exactly one of: critical, major, minor, info.
+7. Calibrate "overall_score" (0-100) honestly against the mode rubric; reserve "critical" for concrete correctness, data-loss, or exploitable security defects.
+8. Output valid JSON only — no markdown fences or commentary outside the schema.`;
+
+export interface BuildReviewPromptParams {
+  language: string | null;
+  numberedCode: string;
+  filePath?: string;
+  truncated?: boolean;
+  languageHints?: string;
+  ragContext?: string;
+  mode?: string;
+  customInstructions?: string;
+}
 
 /**
- * Build the complete review prompt for a given language and code.
+ * Build the grounded review prompt combining retrieved RAG context, language hints,
+ * mode rubric, and line-numbered source code.
  */
-export function buildReviewPrompt(language: string | null, code: string, languageHints?: string, mode?: string, customInstructions?: string): string {
+export function buildReviewPrompt(params: BuildReviewPromptParams): string {
+  const {
+    language,
+    numberedCode,
+    filePath,
+    truncated = false,
+    languageHints,
+    ragContext,
+    mode,
+    customInstructions,
+  } = params;
+
   const lang = language || 'general';
-  
-  let modeRules = '';
+
+  let modeRules = 'MODE: STANDARD REVIEW. Balance correctness, security, performance, and maintainability.';
   let scoring = 'correctness (30%), security (25%), performance (20%), maintainability (15%), style (10%)';
 
   switch (mode) {
     case 'security':
-      modeRules = 'MODE: STRICT SECURITY AUDIT. Hunt for vulnerabilities (SQLi, XSS, IDOR, hardcoded secrets). Ignore style/formatting.';
+      modeRules =
+        'MODE: STRICT SECURITY AUDIT. Focus on injection, auth/authz flaws, secret exposure, SSRF, XSS, and unsafe deserialization. Ignore cosmetic formatting.';
       scoring = 'security (80%), correctness (20%)';
       break;
     case 'performance':
-      modeRules = 'MODE: PERFORMANCE OPTIMIZATION. Find algorithmic bottlenecks, memory leaks, unindexed queries. Ignore style.';
+      modeRules =
+        'MODE: PERFORMANCE OPTIMIZATION. Focus on algorithmic complexity, N+1 queries, memory/resource leaks, and unnecessary blocking or re-renders. Ignore cosmetic style.';
       scoring = 'performance (70%), correctness (30%)';
       break;
     case 'style':
-      modeRules = 'MODE: STYLE ENFORCER. Strictly enforce naming conventions, SOLID principles, and clean architecture.';
+      modeRules =
+        'MODE: STYLE & ARCHITECTURE ENFORCER. Focus on naming clarity, modularity, early returns, SOLID cohesion, and idiomatic conventions.';
       scoring = 'style (70%), maintainability (30%)';
       break;
-    default:
-      modeRules = 'MODE: STANDARD REVIEW.';
   }
 
-  return `Review this ${lang} code. Output valid JSON exactly matching this structure:
-{"overall_score":<0-100>,"summary":"<1 sentence>","issues":[{"line":<num>,"type":"<bug|security|performance|style|best_practice>","severity":"<critical|major|minor|info>","message":"<desc>","suggestion":"<fix>","improved_code":"<snippet>"}],"positives":["<item>"],"overall_suggestions":["<item>"]}
+  return `Review this ${lang} file${filePath ? ` (${filePath})` : ''} and output JSON matching:
+{"overall_score":<0-100>,"summary":"<1-2 concise sentences>","issues":[{"line":<int>,"type":"<bug|security|performance|style|best_practice>","severity":"<critical|major|minor|info>","message":"<specific finding>","suggestion":"<actionable fix>","improved_code":"<minimal code snippet>"}],"positives":["<concrete strength>"],"overall_suggestions":["<high-impact next step>"]}
 
-RULES:
-1. ONLY JSON. No markdown fences.
-2. Real line numbers.
-3. Specific suggestions.
-4. Score based on: ${scoring}.
-5. 'improved_code' must be minimal snippet.
-6. 'type' field MUST be one of exactly these 5 values: bug, security, performance, style, best_practice. No other values are permitted.
-7. 'severity' field MUST be one of exactly these 4 values: critical, major, minor, info. No other values are permitted.
+SCORING RUBRIC: ${scoring}
 ${modeRules}
-${languageHints ? `HINTS:\n${languageHints}` : ''}
-${customInstructions ? `CUSTOM INSTRUCTIONS:\n${customInstructions}` : ''}
+${truncated ? 'NOTE: File exceeded context budget and was truncated at line boundary; review only the visible lines below.' : ''}
+${ragContext ? `\nRETRIEVED CONTEXT (RAG):\n${ragContext}` : ''}
+${languageHints ? `\nLANGUAGE HINTS:\n${languageHints.trim()}` : ''}
+${customInstructions ? `\nCUSTOM INSTRUCTIONS:\n${customInstructions.trim()}` : ''}
 
-CODE:
+NUMBERED CODE:
 \`\`\`${lang}
-${code}
+${numberedCode}
 \`\`\``;
 }
