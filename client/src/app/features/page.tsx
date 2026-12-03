@@ -168,12 +168,12 @@ export default function FeaturesPage() {
       subtitle="Every layer of VANTA is engineered to catch real defects fast — combining multi-language Gemini reasoning, Monaco inline inspection, and hardened microservice execution."
       meta="13 Languages · Real-time Pipeline"
       headerAction={
-        <MetalFx preset="chromatic" theme="dark" strength={0.9}>
+        <MetalFx preset="silver" theme="dark" strength={0.85} glowGain={0.35} innerShadow>
           <Link
             href="/login"
-            className="metal-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-medium"
+            className="btn-get-started inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[11px] font-medium"
           >
-            Start Reviewing <ArrowRight size={14} />
+            Start Reviewing <ArrowRight size={13} />
           </Link>
         </MetalFx>
       }
