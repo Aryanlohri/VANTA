@@ -217,7 +217,7 @@ export const MetalCircleButton = forwardRef<HTMLButtonElement, MetalCircleButton
     {
       icon,
       reflectionTargets,
-      preset = 'chromatic',
+      preset = 'silver',
       strength = 1,
       size = 36,
       metalFx = false,
