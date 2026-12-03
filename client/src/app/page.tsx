@@ -645,10 +645,10 @@ export default function LandingPage() {
 
             {/* Title — letter-by-letter blur reveal */}
             <h1
-              className="vanta-wordmark text-7xl md:text-8xl lg:text-9xl font-extralight mb-8"
+              className="vanta-wordmark text-7xl md:text-8xl lg:text-9xl font-light mb-8"
               style={{
                 letterSpacing: '0.2em',
-                fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif',
+                fontFamily: 'var(--font-vanta-wordmark)',
               }}
             >
               {['V', 'A', 'N', 'T', 'A'].map((letter, i) => (
