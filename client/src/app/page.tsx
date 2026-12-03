@@ -600,9 +600,9 @@ export default function LandingPage() {
             <a href="#features" className="nav-link text-xs font-medium">
               Features
             </a>
-            <MetalFx preset="chromatic" theme="dark" strength={0.9}>
+            <MetalFx preset="silver" theme="dark" strength={0.85} glowGain={0.35} innerShadow>
               <Link href="/login"
-                className="btn-get-started px-5 py-2 rounded-lg text-xs font-medium"
+                className="btn-get-started px-5 py-2 rounded-full text-[11px] font-medium inline-flex items-center gap-1.5"
               >
                 Get Started
               </Link>
