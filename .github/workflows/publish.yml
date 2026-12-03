@@ -30,7 +30,8 @@ jobs:
           npm config set fetch-retry-maxtimeout 120000
           npm config set fetch-timeout 300000
           npm config set maxsockets 5
-          npm ci --no-audit --no-fund --prefer-offline || (sleep 5 && npm ci --no-audit --no-fund)
+          npm ci --include=optional --no-audit --no-fund --prefer-offline || (sleep 5 && npm ci --include=optional --no-audit --no-fund)
+          node -e "require('@tailwindcss/oxide')"
 
       - name: Build workspaces
         run: |
