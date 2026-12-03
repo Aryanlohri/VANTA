@@ -959,11 +959,11 @@ export default function LandingPage() {
                 {i === 0 && (
                   <div style={{
                     fontSize: '30px',
-                    fontWeight: 200,
+                    fontWeight: 300,
                     color: 'rgba(255,255,255,0.06)',
                     letterSpacing: '-0.03em',
                     marginTop: '10px',
-                    fontFamily: 'var(--font-sans)',
+                    fontFamily: 'var(--font-display)',
                   }}>
                     0.3s
                   </div>
