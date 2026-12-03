@@ -199,7 +199,7 @@ body {
 }
 
 .metal-btn {
-  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   color: var(--metal-lo);
   text-transform: uppercase;
   letter-spacing: 0.16em;
