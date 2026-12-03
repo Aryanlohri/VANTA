@@ -155,8 +155,9 @@ body {
 }
 
 .metal-h2 {
-  font-family: var(--font-sora), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
   font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--metal-mid);
 }
 
