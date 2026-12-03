@@ -1,32 +1,37 @@
-
 'use client';
+
+import { useEffect, useRef, useState } from 'react';
 import { m } from 'framer-motion';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
 
-export function PageTransition({ children, className }: { children: React.ReactNode, className?: string }) {
+const visitedRoutes = new Set<string>();
+
+export function PageTransition({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   const pathname = usePathname();
-  const [hasPlayed, setHasPlayed] = useState(true);
+  const [animateEntry] = useState(() => !visitedRoutes.has(pathname));
+  const lastPathRef = useRef(pathname);
 
   useEffect(() => {
-    const key = `vanta_visited_${pathname}`;
-    if (!sessionStorage.getItem(key)) {
-      setHasPlayed(false);
-      sessionStorage.setItem(key, 'true');
-    } else {
-      setHasPlayed(true);
-    }
+    visitedRoutes.add(pathname);
+    lastPathRef.current = pathname;
   }, [pathname]);
 
-  if (hasPlayed) {
+  if (!animateEntry) {
     return <div className={className}>{children}</div>;
   }
 
   return (
     <m.div
+      key={pathname}
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >
       {children}
