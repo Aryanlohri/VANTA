@@ -25,6 +25,8 @@
     "docker:dev": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d",
     "db:migrate": "npm run migrate --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "check:deploy": "node scripts/check-deploy.mjs",
+    "check:deploy:prod": "node scripts/check-deploy.mjs --strict-env",
     "clean": "rimraf node_modules packages/*/node_modules services/*/node_modules client/node_modules"
   },
   "devDependencies": {
