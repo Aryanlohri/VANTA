@@ -735,15 +735,15 @@ export default function LandingPage() {
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
                   <div
-                    className="text-2xl md:text-3xl gradient-text-bright"
-                    style={{ fontFamily: 'var(--font-sans)', fontWeight: 200, letterSpacing: '0.05em' }}
+                    className="text-2xl md:text-3xl gradient-text-bright tabular-nums"
+                    style={{ fontFamily: 'var(--font-display)', fontWeight: 300, letterSpacing: '0.04em' }}
                     data-target={stat.target}
                     data-suffix={stat.suffix}
                     data-prefix={stat.prefix}
                   >
                     0
                   </div>
-                  <div className="text-[10px] uppercase mt-1" style={{ color: '#616161', fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.2em' }}>{stat.label}</div>
+                  <div className="text-[10px] uppercase mt-1" style={{ color: '#616161', fontFamily: 'var(--font-mono)', fontWeight: 500, letterSpacing: '0.2em' }}>{stat.label}</div>
                 </div>
               ))}
             </div>
