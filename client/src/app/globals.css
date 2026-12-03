@@ -33,6 +33,10 @@
   --metal-mid: #c9c9d1;
   --metal-lo: #8a8a94;
   --metal-body: #9a9aa3;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-vanta-wordmark: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
 }
 
 /* ============================================
@@ -83,15 +87,12 @@
   --color-performance: #facc15;
   --color-style: #60a5fa;
   --color-best-practice: #4ade80;
-
-  /* Font */
-  --font-sans: var(--font-sora), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-sora), system-ui, -apple-system, sans-serif;
 }
 
 @theme inline {
-  --font-sans: var(--font-sora), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-sora), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ── Global resets ── */
