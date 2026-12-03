@@ -225,10 +225,10 @@ export default function PricingPage() {
               </div>
 
               {plan.highlighted ? (
-                <MetalFx preset="chromatic" theme="dark" strength={0.95} className="w-full">
+                <MetalFx preset="silver" theme="dark" strength={0.85} glowGain={0.35} innerShadow className="w-full">
                   <Link
                     href={plan.ctaHref}
-                    className="metal-btn w-full py-2.5 px-4 rounded-xl text-xs font-medium flex items-center justify-center gap-2"
+                    className="btn-get-started w-full py-2.5 px-4 rounded-full text-[11px] font-medium flex items-center justify-center gap-2"
                   >
                     {plan.ctaLabel} <ArrowRight size={13} />
                   </Link>
