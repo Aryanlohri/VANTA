@@ -270,12 +270,12 @@ export const MetalCircleButton = forwardRef<HTMLButtonElement, MetalCircleButton
 
     return (
       <div className="relative inline-flex items-center justify-center shrink-0 group select-none" style={{ width: size, height: size }}>
-        <div aria-hidden="true" className="absolute -inset-1 rounded-full pointer-events-none opacity-40 group-hover:opacity-75 blur-md transition-opacity duration-300" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45) 0%, rgba(147, 197, 253, 0.3) 40%, rgba(192, 132, 252, 0.2) 65%, transparent 80%)' }} />
+        <div aria-hidden="true" className="absolute -inset-1 rounded-full pointer-events-none opacity-35 group-hover:opacity-70 blur-md transition-opacity duration-300" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.32) 0%, rgba(180, 184, 194, 0.16) 45%, transparent 78%)' }} />
         <div aria-hidden="true" className="absolute inset-0 rounded-full pointer-events-none overflow-hidden p-[1.5px]">
-          <div className="w-full h-full rounded-full animate-metal-spin" style={{ background: 'conic-gradient(from 0deg, #ffffff 0deg, #93c5fd 45deg, #c084fc 100deg, #f472b6 150deg, #fef08a 200deg, #38bdf8 260deg, #ffffff 360deg)', filter: 'saturate(1.4) brightness(1.1)' }} />
+          <div className="w-full h-full rounded-full animate-metal-spin" style={{ background: 'conic-gradient(from 0deg, #ffffff 0deg, #9ca3af 55deg, #27272a 120deg, #d4d4d8 190deg, #52525b 255deg, #f4f4f5 315deg, #ffffff 360deg)' }} />
         </div>
-        <div aria-hidden="true" className="absolute inset-[0.5px] rounded-full pointer-events-none overflow-hidden opacity-70 p-[1px]">
-          <div className="w-full h-full rounded-full animate-metal-spin-reverse" style={{ background: 'conic-gradient(from 180deg, rgba(255,255,255,0.95) 0deg, transparent 60deg, rgba(147,197,253,0.7) 130deg, transparent 190deg, rgba(244,114,182,0.7) 270deg, rgba(255,255,255,0.95) 360deg)' }} />
+        <div aria-hidden="true" className="absolute inset-[0.5px] rounded-full pointer-events-none overflow-hidden opacity-75 p-[1px]">
+          <div className="w-full h-full rounded-full animate-metal-spin-reverse" style={{ background: 'conic-gradient(from 180deg, rgba(255,255,255,0.92) 0deg, transparent 65deg, rgba(200,204,212,0.55) 140deg, transparent 210deg, rgba(255,255,255,0.75) 300deg, rgba(255,255,255,0.92) 360deg)' }} />
         </div>
         {button}
       </div>
