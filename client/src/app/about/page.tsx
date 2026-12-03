@@ -122,10 +122,10 @@ export default function AboutPage() {
           >
             <GitBranch size={13} /> GitHub <ArrowRight size={13} />
           </a>
-          <MetalFx preset="chromatic" theme="dark" strength={0.9}>
+          <MetalFx preset="silver" theme="dark" strength={0.85} glowGain={0.35} innerShadow>
             <Link
               href="/login"
-              className="metal-btn px-5 py-2.5 rounded-xl text-xs font-medium inline-flex items-center gap-2"
+              className="btn-get-started px-5 py-2.5 rounded-full text-[11px] font-medium inline-flex items-center gap-2"
             >
               Launch App
             </Link>
