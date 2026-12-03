@@ -53,7 +53,10 @@ export function DashboardShell({ children, defaultCollapsed }: DashboardShellPro
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#050505]">
-        <div className="text-sm tracking-[0.3em] font-light pulse-glow px-4 py-2 rounded-lg text-[#616161]">
+        <div
+          className="text-sm tracking-[0.3em] font-light pulse-glow px-4 py-2 rounded-lg text-[#616161]"
+          style={{ fontFamily: 'var(--font-vanta-wordmark)' }}
+        >
           VANTA
         </div>
       </div>
