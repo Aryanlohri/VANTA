@@ -139,11 +139,11 @@ export default function SettingsPage() {
 
           {/* Save Action */}
           <div className="pt-4 flex justify-end">
-            <MetalFx preset="chromatic" theme="dark">
+            <MetalFx preset="silver" theme="dark" strength={0.85} glowGain={0.35} innerShadow>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-2 btn-metal px-6 py-2.5 rounded-xl text-xs uppercase tracking-wider font-medium disabled:opacity-50"
+                className="flex items-center gap-2 metal-btn px-6 py-2.5 rounded-full text-[11px] uppercase tracking-[0.16em] font-medium disabled:opacity-50"
               >
                 {saving ? <ThinkingOrb state="composing" size={20} theme="dark" /> : <Save size={15} />}
                 {saving ? 'Saving...' : 'Save AI Settings'}
