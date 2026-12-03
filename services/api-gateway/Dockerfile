@@ -9,7 +9,7 @@ COPY services/repository-service/package.json ./services/repository-service/
 COPY services/review-service/package.json ./services/review-service/
 COPY services/ai-service/package.json ./services/ai-service/
 COPY client/package.json ./client/
-RUN npm install --workspace=services/api-gateway --workspace=packages/shared
+RUN npm ci --workspace=services/api-gateway --workspace=packages/shared
 
 COPY packages/shared/ ./packages/shared/
 COPY services/api-gateway/ ./services/api-gateway/
@@ -22,13 +22,22 @@ FROM node:20-alpine AS production
 WORKDIR /app
 ENV NODE_ENV=production
 
+COPY package.json package-lock.json ./
+COPY packages/shared/package.json ./packages/shared/
+COPY services/api-gateway/package.json ./services/api-gateway/
+COPY services/auth-service/package.json ./services/auth-service/
+COPY services/repository-service/package.json ./services/repository-service/
+COPY services/review-service/package.json ./services/review-service/
+COPY services/ai-service/package.json ./services/ai-service/
+COPY client/package.json ./client/
+
+RUN npm ci --workspace=services/api-gateway --workspace=packages/shared --omit=dev && npm cache clean --force
+
 COPY --from=base /app/packages/shared/dist ./packages/shared/dist
-COPY --from=base /app/packages/shared/package.json ./packages/shared/
 COPY --from=base /app/services/api-gateway/dist ./services/api-gateway/dist
-COPY --from=base /app/services/api-gateway/package.json ./services/api-gateway/
-COPY --from=base /app/package.json ./
 
-RUN npm install --workspace=services/api-gateway --omit=dev
-
+USER node
 EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "services/api-gateway/dist/index.js"]
