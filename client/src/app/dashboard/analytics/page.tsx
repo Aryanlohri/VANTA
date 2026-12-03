@@ -99,7 +99,7 @@ export default function AnalyticsPage() {
       {/* KPI Cards */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-[12px] mb-8">
-          {[1,2,3].map(i => <Skeleton className="h-[124px] rounded-2xl" />)}
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-[124px] rounded-2xl" />)}
         </div>
       ) : !data ? (
         <div className="text-center py-20 text-[#616161]">Failed to load analytics data.</div>
