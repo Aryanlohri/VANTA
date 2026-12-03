@@ -991,7 +991,7 @@ export default function LandingPage() {
           </p>
           <Link href="/login"
             className="btn-metal btn-magnetic inline-flex items-center gap-3 px-8 py-3.5 rounded-xl text-sm uppercase"
-            style={{ fontFamily: 'var(--font-sans)', fontWeight: 500, letterSpacing: '0.08em' }}
+            style={{ fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '0.08em' }}
             onMouseMove={handleMagneticMove}
             onMouseLeave={handleMagneticLeave}
           >
