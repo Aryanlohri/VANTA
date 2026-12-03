@@ -52,7 +52,7 @@ export default function LoginPage() {
         <div className="metal-card p-8 noise relative animate-fade-in-up">
           {/* Logo */}
           <div className="flex items-center gap-3 mb-8">
-            <span className="text-lg tracking-[0.3em] font-light" style={{ color: '#898989', fontFamily: 'var(--font-vanta-wordmark), Inter, system-ui, sans-serif' }}>VANTA</span>
+            <span className="text-lg tracking-[0.3em] font-light" style={{ color: '#898989', fontFamily: 'var(--font-vanta-wordmark)' }}>VANTA</span>
           </div>
 
           <h2 className="metal-h2 text-xl tracking-wider mb-2">
