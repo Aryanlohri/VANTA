@@ -1,19 +1,11 @@
-
 'use client';
 
-let preloaded = false;
+import { isEditorPreloaded } from './assetPreloader';
 
-export function preloadEditor() {
-  if (preloaded || typeof window === 'undefined') return;
-  preloaded = true;
-  
-  const load = () => {
-    import('@monaco-editor/react').catch(() => {});
-  };
-
-  if ('requestIdleCallback' in window) {
-    (window as any).requestIdleCallback(load);
-  } else {
-    setTimeout(load, 2000);
-  }
+/**
+ * Retained for API compatibility; editor and UI assets are preloaded
+ * centrally during the VANTA loading screen via `preloadAppAssets`.
+ */
+export function preloadEditor(): boolean {
+  return isEditorPreloaded();
 }
