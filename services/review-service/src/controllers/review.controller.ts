@@ -10,8 +10,31 @@ import {
   MAX_FILES_PER_REVIEW,
   SERVICE_PORTS,
 } from '@aicr/shared';
+import type { RelatedFileContext } from '@aicr/shared';
 import { ReviewModel } from '../models/review.model';
 import { ReviewProducer } from '../queue/review.producer';
+
+function buildRelatedFileContexts(
+  files: Array<{ path?: string; file_path?: string; content: string; language?: string | null }>,
+  currentPath: string
+): RelatedFileContext[] {
+  const contexts: RelatedFileContext[] = [];
+  for (const f of files) {
+    const p = f.path || f.file_path || '';
+    if (!p || p === currentPath || !f.content) continue;
+    const summaryLines = f.content
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) =>
+        /^(?:export\s|import\s|from\s+\S+\s+import|function\s|class\s|interface\s|type\s|def\s|fn\s|func\s)/.test(l)
+      )
+      .slice(0, 10);
+    const summary = (summaryLines.length > 0 ? summaryLines.join(' ; ') : f.content.slice(0, 260)).slice(0, 380);
+    contexts.push({ path: p, language: f.language || null, summary });
+    if (contexts.length >= 8) break;
+  }
+  return contexts;
+}
 
 const logger = createLogger('review-service:controller');
 
@@ -140,6 +163,7 @@ export const ReviewController = {
           content: file.content,
           language: file.language || null,
           mode: mode || 'standard',
+          relatedFiles: buildRelatedFileContexts(files, file.path),
         });
       }
 
