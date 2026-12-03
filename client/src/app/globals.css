@@ -692,15 +692,32 @@ body {
 }
 
 /* --- VANTA Loader CSS --- */
+html.vanta-skip-loader #vanta-loader {
+  display: none !important;
+}
+
+html:not([data-vanta-ready="true"]) .hero-eyebrow,
+html:not([data-vanta-ready="true"]) .vanta-letter,
+html:not([data-vanta-ready="true"]) .vanta-wordmark,
+html:not([data-vanta-ready="true"]) .animate-hero-reveal {
+  animation-play-state: paused !important;
+}
+
 #vanta-loader {
   position: fixed;
   inset: 0;
-  background: #060606;
+  background: #050505;
   z-index: 9999;
-  transition: opacity 0.8s ease;
+  opacity: 1;
+  transform: scale(1);
+  will-change: opacity, transform;
+  transition:
+    opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 #vanta-loader.fade-out {
   opacity: 0;
+  transform: scale(1.015);
   pointer-events: none;
 }
 #loader-canvas {
