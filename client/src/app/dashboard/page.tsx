@@ -201,7 +201,7 @@ export default function DashboardPage() {
               </div>
               <h4 className="text-lg font-bold mb-2 text-[#e8e8e8]">Welcome to VANTA</h4>
               <p className="text-sm mb-8 max-w-sm mx-auto text-[#898989]">
-                You're just a few clicks away from AI-powered code reviews. Follow these steps to get started.
+                You&apos;re just a few clicks away from AI-powered code reviews. Follow these steps to get started.
               </p>
               
               <div className="text-left space-y-3 max-w-sm mx-auto">
