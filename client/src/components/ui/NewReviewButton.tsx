@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
-import { isMetalFxSupported, MetalFx, useMetalBend } from 'metal-fx';
+import { isMetalFxSupported } from 'metal-fx';
+import { MetalFx, useMetalBend } from '@/components/ui/MetalFx';
 import { Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import styles from './NewReviewButton.module.css';
@@ -53,8 +54,8 @@ function AnimatedSurface({
       preset="silver"
       theme="dark"
       variant="button"
-      strength={0.9}
-      glowGain={0.22}
+      strength={0.85}
+      glowGain={0.35}
       innerShadow
       normalizeHostStyles={false}
       paused={paused}
