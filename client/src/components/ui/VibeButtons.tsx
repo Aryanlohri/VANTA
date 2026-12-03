@@ -346,7 +346,7 @@ export function AiActionBar({
         onSelectOption={onSelectAuto}
       />
 
-      {/* Circular Button: ( ↑ ) with chromatic liquid ring */}
+      {/* Circular Button: ( ↑ ) with monochromatic liquid silver ring */}
       <MetalCircleButton
         type="button"
         title={submitTooltip}
