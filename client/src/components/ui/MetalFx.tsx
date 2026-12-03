@@ -1,30 +1,48 @@
 ﻿'use client';
 
-import React, { useState, useEffect, forwardRef, ComponentProps } from 'react';
+import React, { useSyncExternalStore, forwardRef, ComponentProps } from 'react';
 import {
   MetalFx as BaseMetalFx,
   MetalBadge as BaseMetalBadge,
   MetalText as BaseMetalText,
+  PRESETS,
   setCursorLightConfig,
   useMetalBend,
   useMetalTextReflection,
 } from 'metal-fx';
 
+const emptySubscribe = () => () => {};
+function useIsMounted() {
+  return useSyncExternalStore(emptySubscribe, () => true, () => false);
+}
+
 setCursorLightConfig({ cursor: false });
 
-export const MetalFx = forwardRef<HTMLDivElement, ComponentProps<typeof BaseMetalFx>>(
-  (props, ref) => {
-    const [mounted, setMounted] = useState(false);
+// Enforce pure monochromatic titanium-silver reflection with zero RGB dispersion
+PRESETS.silver.modes.dark = {
+  ...PRESETS.silver.modes.dark,
+  colorTint: '#d8dce640',
+  shiftRed: 0,
+  shiftBlue: 0,
+  repetition: 1.8,
+  softness: 0.08,
+  shaderOpacity: 0.9,
+};
+PRESETS.silver.modes.light = {
+  ...PRESETS.silver.modes.light,
+  shiftRed: 0,
+  shiftBlue: 0,
+};
 
-    useEffect(() => {
-      setMounted(true);
-    }, []);
+export const MetalFx = forwardRef<HTMLDivElement, ComponentProps<typeof BaseMetalFx>>(
+  ({ preset = 'silver', theme = 'dark', ...props }, ref) => {
+    const mounted = useIsMounted();
 
     if (!mounted) {
       return (
         <div
           ref={ref}
-          className={`metal-fx-fallback inline-flex ${props.className || ''}`}
+          className={`metal-fx-fallback inline-flex rounded-full bg-[#0b0b0d] border border-white/15 ${props.className || ''}`}
           style={props.style}
         >
           {props.children}
@@ -32,18 +50,14 @@ export const MetalFx = forwardRef<HTMLDivElement, ComponentProps<typeof BaseMeta
       );
     }
 
-    return <BaseMetalFx ref={ref} {...props} />;
+    return <BaseMetalFx ref={ref} preset={preset} theme={theme} {...props} />;
   }
 );
 
 MetalFx.displayName = 'MetalFx';
 
 export function MetalBadge(props: ComponentProps<typeof BaseMetalBadge>) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   if (!mounted) {
     const scale = props.scale ?? 1;
@@ -68,11 +82,7 @@ export function MetalBadge(props: ComponentProps<typeof BaseMetalBadge>) {
 }
 
 export function MetalText(props: ComponentProps<typeof BaseMetalText>) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   if (!mounted) {
     return <span className={props.className}>{props.children}</span>;
