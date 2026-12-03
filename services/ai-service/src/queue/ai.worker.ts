@@ -4,6 +4,7 @@ import { createHash } from 'crypto';
 import { QUEUE_NAMES, createLogger } from '@aicr/shared';
 import type { ReviewJobData, ReviewJobResult } from '@aicr/shared';
 import { GeminiService } from '../services/gemini.service';
+import { GEMINI_CONFIG, RAG_CONFIG } from '../services/rag.service';
 
 const logger = createLogger('ai-service:worker');
 const CACHE_TTL_SECONDS = 3600; // 1 hour
@@ -27,8 +28,9 @@ export function startAIWorker() {
       logger.info({ jobId: job.id, reviewId: data.reviewId, file: data.filePath }, 'Processing AI review');
 
       try {
-        // ── Cache layer: hash content+language+mode to deduplicate reviews ──
-        const cacheKey = `review_cache:${createHash('sha256').update(`${data.content}|${data.language || ''}|${data.mode || 'standard'}|${data.customInstructions || ''}`).digest('hex')}`;
+        // ── Cache layer: hash content + RAG/model version + context to deduplicate reviews ──
+        const relatedSig = (data.relatedFiles || []).map((r) => `${r.path}:${r.summary.length}`).join(',');
+        const cacheKey = `review_cache:${createHash('sha256').update(`${RAG_CONFIG.cacheVersion}|${GEMINI_CONFIG.defaultModel}|${data.filePath}|${data.content}|${data.language || ''}|${data.mode || 'standard'}|${data.customInstructions || ''}|${relatedSig}`).digest('hex')}`;
 
         const cached = await connection!.get(cacheKey);
         if (cached) {
@@ -56,8 +58,16 @@ export function startAIWorker() {
           return jobResult;
         }
 
-        // ── Cache MISS — call Gemini ────────────────────────────────────────
-        const result = await GeminiService.reviewCode(data.content, data.language, data.mode, data.reviewId, data.customInstructions);
+        // ── Cache MISS — call Gemini with RAG context ───────────────────────
+        const result = await GeminiService.reviewCode({
+          code: data.content,
+          language: data.language,
+          mode: data.mode,
+          reviewId: data.reviewId,
+          customInstructions: data.customInstructions,
+          filePath: data.filePath,
+          relatedFiles: data.relatedFiles,
+        });
 
         // Publish result back to review service
         const jobResult: ReviewJobResult = {
