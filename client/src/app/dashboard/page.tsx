@@ -192,7 +192,7 @@ export default function DashboardPage() {
 
           {loading ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => <Skeleton className="h-[68px] w-full rounded-2xl" />)}
+              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-[68px] w-full rounded-2xl" />)}
             </div>
           ) : reviews.length === 0 ? (
             <div className="text-center py-12 px-6">
