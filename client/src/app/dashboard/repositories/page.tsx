@@ -416,7 +416,7 @@ export default function RepositoriesPage() {
                       <Search size={20} className="text-[#494949]" />
                     </div>
                     <p className="text-[14px] text-[#e8e8e8] font-medium">No repositories found</p>
-                    <p className="text-[12px] text-[#616161] mt-1 max-w-[200px]">We couldn't find any GitHub repositories matching that search.</p>
+                    <p className="text-[12px] text-[#616161] mt-1 max-w-[200px]">We couldn&apos;t find any GitHub repositories matching that search.</p>
                   </div>
                 ) : (
                   // Real list
