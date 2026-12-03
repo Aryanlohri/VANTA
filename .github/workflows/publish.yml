@@ -22,7 +22,15 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        run: |
+          npm config set fetch-retries 5
+          npm config set fetch-retry-mintimeout 15000
+          npm config set fetch-retry-maxtimeout 120000
+          npm config set fetch-timeout 300000
+          npm config set maxsockets 5
+          npm ci --no-audit --no-fund --prefer-offline || (sleep 5 && npm ci --no-audit --no-fund)
 
       - name: Build workspaces
         run: |
