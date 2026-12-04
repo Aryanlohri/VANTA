@@ -2,8 +2,12 @@ import { Router } from 'express';
 import { ReviewController } from '../controllers/review.controller';
 import { AnalyticsController } from '../controllers/analytics.controller';
 import { isAdmin } from '../middleware/isAdmin.middleware';
+import { requireInternalSecret } from '../middleware/internalAuth.middleware';
 
 const router = Router();
+
+// Zero-trust: all review-service routes require gateway/inter-service authentication
+router.use(requireInternalSecret);
 
 router.get('/admin/metrics', isAdmin, ReviewController.getAdminMetrics);
 router.get('/analytics/dashboard', AnalyticsController.getDashboard);
