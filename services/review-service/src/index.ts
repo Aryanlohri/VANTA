@@ -7,7 +7,16 @@ import express from 'express';
 import { createServer } from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
-import { createLogger, AppError, SERVICE_PORTS } from '@aicr/shared';
+import {
+  createLogger,
+  AppError,
+  SERVICE_PORTS,
+  resolvePort,
+  getAllowedOrigins,
+  isOriginAllowed,
+  getJwtSecret,
+  getInternalServiceSecret,
+} from '@aicr/shared';
 import { initDatabase, closeDatabase } from './config/database';
 import { initWebSocket } from './websocket';
 import { initResultConsumer, stopResultConsumer } from './queue/review.consumer';
@@ -16,11 +25,29 @@ import reviewRoutes from './routes/review.routes';
 const logger = createLogger('review-service');
 const app = express();
 const httpServer = createServer(app);
-const PORT = Number(process.env.REVIEW_SERVICE_PORT) || SERVICE_PORTS.REVIEW_SERVICE;
+const PORT = resolvePort(process.env.REVIEW_SERVICE_PORT, SERVICE_PORTS.REVIEW_SERVICE);
+const allowedOrigins = getAllowedOrigins();
+
+try {
+  getJwtSecret();
+  getInternalServiceSecret();
+} catch (err: any) {
+  logger.fatal(err.message);
+  process.exit(1);
+}
 
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3010', credentials: true }));
-app.use(express.json({ limit: '10mb' }));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (isOriginAllowed(origin, allowedOrigins)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Origin not allowed by CORS policy'));
+    }
+  },
+  credentials: true,
+}));
+app.use(express.json({ limit: '5mb' }));
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'review-service', timestamp: new Date().toISOString() });
