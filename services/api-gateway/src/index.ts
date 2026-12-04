@@ -15,20 +15,46 @@ if (process.env.NODE_ENV !== 'production') {
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { createLogger, SERVICE_PORTS } from '@aicr/shared';
+import {
+  createLogger,
+  SERVICE_PORTS,
+  resolvePort,
+  getAllowedOrigins,
+  isOriginAllowed,
+  getInternalServiceSecret,
+} from '@aicr/shared';
 import { gatewayAuthMiddleware } from './middleware/auth';
 import { rateLimitMiddleware } from './middleware/rateLimit';
 import { errorHandler } from './middleware/errorHandler';
+import { wsProxy } from './proxy';
 import routes from './routes';
 
 const logger = createLogger('api-gateway');
 const app = express();
-const PORT = Number(process.env.API_GATEWAY_PORT) || SERVICE_PORTS.API_GATEWAY;
+const PORT = resolvePort(process.env.API_GATEWAY_PORT, SERVICE_PORTS.API_GATEWAY);
+const allowedOrigins = getAllowedOrigins();
+
+// Fail closed at boot if internal secret is missing or insecure
+try {
+  getInternalServiceSecret();
+} catch (err: any) {
+  logger.fatal(err.message);
+  process.exit(1);
+}
+
+// Trust reverse proxy headers (Railway / Cloudflare / load balancers) so req.ip is accurate
+app.set('trust proxy', 1);
 
 // ---- Global Middleware ----
 app.use(helmet());
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3010',
+  origin: (origin, callback) => {
+    if (isOriginAllowed(origin, allowedOrigins)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Origin not allowed by CORS policy'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -72,6 +98,9 @@ app.get('/health', (_req, res) => {
   });
 });
 
+// ---- WebSocket & Socket.IO HTTP Polling Proxy ----
+app.use(wsProxy);
+
 // ---- Auth Middleware ----
 app.use('/api', gatewayAuthMiddleware);
 
@@ -85,20 +114,23 @@ app.use('/api', routes);
 app.use(errorHandler);
 
 // ---- Start Server ----
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   logger.info(`API Gateway running on port ${PORT}`);
   logger.info('Service routes:');
   logger.info('  /api/auth    → Auth Service');
   logger.info('  /api/repos   → Repository Service');
   logger.info('  /api/reviews → Review Service');
+  logger.info('  /socket.io   → Review Service (WebSockets)');
 });
+
+server.on('upgrade', wsProxy.upgrade);
 
 // ---- Graceful Shutdown ----
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received. Shutting down...');
-  process.exit(0);
+  server.close(() => process.exit(0));
 });
 process.on('SIGINT', () => {
   logger.info('SIGINT received. Shutting down...');
-  process.exit(0);
+  server.close(() => process.exit(0));
 });
