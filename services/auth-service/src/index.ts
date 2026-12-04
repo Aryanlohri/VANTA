@@ -10,7 +10,16 @@ if (process.env.NODE_ENV !== 'production') {
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { createLogger, AppError, SERVICE_PORTS } from '@aicr/shared';
+import {
+  createLogger,
+  AppError,
+  SERVICE_PORTS,
+  resolvePort,
+  getAllowedOrigins,
+  isOriginAllowed,
+  getJwtSecret,
+  getInternalServiceSecret,
+} from '@aicr/shared';
 import { initDatabase, closeDatabase } from './config/database';
 import { closeRedis } from './config/redis';
 import authRoutes from './routes/auth.routes';
@@ -18,15 +27,31 @@ import paymentRoutes from './routes/payment.routes';
 
 const logger = createLogger('auth-service');
 const app = express();
-const PORT = Number(process.env.AUTH_SERVICE_PORT) || SERVICE_PORTS.AUTH_SERVICE;
+const PORT = resolvePort(process.env.AUTH_SERVICE_PORT, SERVICE_PORTS.AUTH_SERVICE);
+const allowedOrigins = getAllowedOrigins();
+
+// Fail closed at boot if critical secrets are missing or placeholders
+try {
+  getJwtSecret();
+  getInternalServiceSecret();
+} catch (err: any) {
+  logger.fatal(err.message);
+  process.exit(1);
+}
 
 // ---- Middleware ----
 app.use(helmet());
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3010',
+  origin: (origin, callback) => {
+    if (isOriginAllowed(origin, allowedOrigins)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Origin not allowed by CORS policy'));
+    }
+  },
   credentials: true,
 }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // Request logging
 app.use((req, _res, next) => {
