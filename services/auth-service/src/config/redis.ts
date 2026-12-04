@@ -10,7 +10,7 @@
 // rather than silently queued and executed after reconnection.
 
 import IORedis from 'ioredis';
-import { createLogger } from '@aicr/shared';
+import { createLogger, buildRedisOptions } from '@aicr/shared';
 
 const logger = createLogger('auth-service:redis');
 
@@ -18,12 +18,12 @@ let redis: IORedis | null = null;
 
 export function getRedis(): IORedis {
   if (!redis) {
-    const url = process.env.REDIS_URL || 'redis://localhost:6379';
-    redis = new IORedis(url, {
+    const cfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379', {
       enableOfflineQueue: false,
       maxRetriesPerRequest: 3,
       lazyConnect: false,
     });
+    redis = new IORedis(cfg.url, cfg.options);
 
     redis.on('connect', () => logger.info('Redis connected'));
     redis.on('error', (err) => logger.error({ err: err.message }, 'Redis error'));
