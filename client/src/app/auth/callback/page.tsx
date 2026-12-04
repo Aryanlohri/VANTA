@@ -48,12 +48,14 @@ function CallbackContent() {
       })
       .then(() => {
         const returnTo = localStorage.getItem('aicr_return_to');
-        if (returnTo) {
-          localStorage.removeItem('aicr_return_to');
-          router.replace(returnTo);
-        } else {
-          router.replace('/dashboard');
-        }
+        localStorage.removeItem('aicr_return_to');
+        const isSafeInternalPath =
+          typeof returnTo === 'string' &&
+          returnTo.startsWith('/') &&
+          !returnTo.startsWith('//') &&
+          !returnTo.startsWith('/\\') &&
+          !/[\x00-\x1f\x7f\\]/.test(returnTo);
+        router.replace(isSafeInternalPath ? returnTo : '/dashboard');
       })
       .catch((err) => {
         console.error('Auth code exchange failed:', err?.response?.data?.error?.message || err.message);
