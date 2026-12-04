@@ -30,10 +30,13 @@ const requiredFiles = [
   'services/api-gateway/package.json',
   'services/api-gateway/Dockerfile',
   'services/auth-service/package.json',
+  'services/auth-service/tsconfig.migrations.json',
   'services/auth-service/Dockerfile',
   'services/repository-service/package.json',
+  'services/repository-service/tsconfig.migrations.json',
   'services/repository-service/Dockerfile',
   'services/review-service/package.json',
+  'services/review-service/tsconfig.migrations.json',
   'services/review-service/Dockerfile',
   'services/ai-service/package.json',
   'services/ai-service/Dockerfile',
@@ -45,7 +48,9 @@ for (const file of requiredFiles) {
 // 2. Verify .env.example (and optional .env in strict mode) contains mandatory production keys
 const mandatoryEnvKeys = [
   'JWT_SECRET',
+  'ENCRYPTION_KEY',
   'INTERNAL_SERVICE_SECRET',
+  'GITHUB_WEBHOOK_SECRET',
   'POSTGRES_USER',
   'POSTGRES_PASSWORD',
   'POSTGRES_DB',
@@ -93,6 +98,29 @@ if (strictEnv) {
         errors.push(`Production env key ${key} is unset or still uses a placeholder value`);
       }
     }
+    const encKey = process.env.ENCRYPTION_KEY || liveEnv.ENCRYPTION_KEY;
+    if (encKey && !/^[0-9a-fA-F]{64}$/.test(encKey)) {
+      errors.push('ENCRYPTION_KEY must be exactly 64 hex characters (32 bytes)');
+    }
+    const jwtSecret = process.env.JWT_SECRET || liveEnv.JWT_SECRET;
+    if (jwtSecret && jwtSecret.length < 32) {
+      errors.push('JWT_SECRET must be at least 32 characters');
+    }
+    const internalSecret = process.env.INTERNAL_SERVICE_SECRET || liveEnv.INTERNAL_SERVICE_SECRET;
+    if (internalSecret && internalSecret.length < 32) {
+      errors.push('INTERNAL_SERVICE_SECRET must be at least 32 characters');
+    }
+  }
+}
+
+// 2b. Verify no hardcoded dev JWT fallback remains in services source code
+for (const svcFile of [
+  'services/auth-service/src/services/token.service.ts',
+  'services/review-service/src/websocket/index.ts',
+]) {
+  const full = path.join(root, svcFile);
+  if (fs.existsSync(full) && fs.readFileSync(full, 'utf8').includes('dev-jwt-secret-not-for-production')) {
+    errors.push(`Insecure hardcoded JWT fallback found in ${svcFile}`);
   }
 }
 
