@@ -3,7 +3,17 @@
 // ============================================
 
 import { Request, Response, NextFunction } from 'express';
-import { createLogger, AppError, ValidationError, NotFoundError, ERROR_CODES } from '@aicr/shared';
+import {
+  createLogger,
+  AppError,
+  ValidationError,
+  NotFoundError,
+  ERROR_CODES,
+  isValidUuid,
+  isValidRepoFullName,
+  isSafeGitRef,
+  isSafeRepoFilePath,
+} from '@aicr/shared';
 import { RepositoryModel } from '../models/repository.model';
 import { GitHubApi } from '../services/github.api';
 
@@ -17,6 +27,9 @@ const logger = createLogger('repository-service:controller');
  * We deliberately return 404 (not 403) to avoid leaking whether an ID exists.
  */
 async function getOwnedRepo(id: string, userId: string) {
+  if (!isValidUuid(id)) {
+    throw new ValidationError('Invalid repository ID format');
+  }
   const repo = await RepositoryModel.findByIdAndUserId(id, userId);
   if (!repo) {
     throw new NotFoundError('Repository', id);
@@ -88,9 +101,17 @@ export const RepoController = {
         throw new ValidationError('Missing required fields: github_repo_id, name, full_name');
       }
 
+      if (!Number.isInteger(Number(github_repo_id)) || Number(github_repo_id) <= 0) {
+        throw new ValidationError('Invalid github_repo_id');
+      }
+
       // Validate full_name format to prevent injection into webhook URL
-      if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(full_name)) {
+      if (!isValidRepoFullName(full_name)) {
         throw new ValidationError('Invalid repository full_name format');
+      }
+
+      if (default_branch && !isSafeGitRef(default_branch)) {
+        throw new ValidationError('Invalid default_branch name');
       }
 
       let webhook_id: number | null = null;
@@ -139,6 +160,9 @@ export const RepoController = {
       if (!userId) throw new AppError('User ID required', 401, ERROR_CODES.UNAUTHORIZED);
 
       const id = req.params.id as string;
+      if (!isValidUuid(id)) {
+        throw new ValidationError('Invalid repository ID format');
+      }
       const success = await RepositoryModel.disconnect(id, userId);
 
       if (!success) {
@@ -189,6 +213,9 @@ export const RepoController = {
 
       const [owner, repoName] = repo.full_name.split('/');
       const branch = (req.query.branch as string) || repo.default_branch;
+      if (!isSafeGitRef(branch)) {
+        throw new ValidationError('Invalid branch ref');
+      }
 
       // userId is verified — it matches repo.user_id via getOwnedRepo
       const files = await GitHubApi.getRepoTree(userId, owner, repoName, branch);
@@ -212,8 +239,8 @@ export const RepoController = {
       const id = req.params.id as string;
       const filePath = req.params[0] as string;
 
-      // Prevent path traversal attacks
-      if (!filePath || filePath.includes('..') || filePath.startsWith('/')) {
+      // Prevent path traversal, encoded dots, backslashes, and null-byte attacks
+      if (!isSafeRepoFilePath(filePath)) {
         throw new ValidationError('Invalid file path');
       }
 
@@ -221,6 +248,9 @@ export const RepoController = {
 
       const [owner, repoName] = repo.full_name.split('/');
       const ref = req.query.ref as string | undefined;
+      if (ref && !isSafeGitRef(ref)) {
+        throw new ValidationError('Invalid ref format');
+      }
 
       const content = await GitHubApi.getFileContent(userId, owner, repoName, filePath, ref);
 

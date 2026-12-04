@@ -3,7 +3,7 @@
 // ============================================
 
 import axios from 'axios';
-import { createLogger, AppError, SERVICE_PORTS } from '@aicr/shared';
+import { createLogger, AppError, SERVICE_PORTS, getInternalServiceSecret } from '@aicr/shared';
 import type { GitHubRepo, FileTreeItem, FileContent } from '@aicr/shared';
 import { redis } from './redis';
 
@@ -11,27 +11,6 @@ const logger = createLogger('repository-service:github-api');
 
 const AUTH_SERVICE_URL =
   process.env.AUTH_SERVICE_URL || `http://localhost:${SERVICE_PORTS.AUTH_SERVICE}`;
-
-/**
- * Lazily load and validate the inter-service secret.
- * Deferred to first use to avoid dotenv ordering issues with tsx.
- */
-let _internalSecret: string | null = null;
-
-function getInternalSecret(): string {
-  if (_internalSecret) return _internalSecret;
-
-  const secret = process.env.INTERNAL_SERVICE_SECRET;
-  if (!secret || secret === 'REPLACE_WITH_GENERATED_SECRET_BEFORE_PRODUCTION') {
-    logger.fatal(
-      'INTERNAL_SERVICE_SECRET is not configured. ' +
-      'Repository service cannot securely call the auth service.'
-    );
-    process.exit(1);
-  }
-  _internalSecret = secret;
-  return secret;
-}
 
 /**
  * Get the GitHub access token for a user from the auth service.
@@ -42,7 +21,7 @@ async function getGitHubToken(userId: string): Promise<string> {
     const response = await axios.get(`${AUTH_SERVICE_URL}/auth/token/${userId}`, {
       timeout: 5000,
       headers: {
-        'x-internal-secret': getInternalSecret(),
+        'x-internal-secret': getInternalServiceSecret(),
       },
     });
 
@@ -186,7 +165,8 @@ export const GitHubApi = {
     const params: Record<string, string> = {};
     if (ref) params.ref = ref;
 
-    const response = await client.get(`/repos/${owner}/${repo}/contents/${path}`, { params });
+    const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+    const response = await client.get(`/repos/${owner}/${repo}/contents/${encodedPath}`, { params });
 
     const data = response.data;
 
