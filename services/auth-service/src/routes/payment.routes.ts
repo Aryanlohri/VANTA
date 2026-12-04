@@ -3,20 +3,21 @@
 // ============================================
 
 import { Router, Request, Response } from 'express';
-import { createLogger } from '@aicr/shared';
+import { createLogger, isValidUuid } from '@aicr/shared';
 import { SubscriptionModel } from '../models/subscription.model';
+import { requireInternalSecret } from '../middleware/internalAuth.middleware';
 
 const router = Router();
 const logger = createLogger('auth-service:payment');
 
 /**
  * GET /payment/usage
- * Returns current usage for the authenticated user.
+ * Returns current usage for the authenticated user (internal/gateway-verified only).
  */
-router.get('/usage', async (req: Request, res: Response) => {
+router.get('/usage', requireInternalSecret, async (req: Request, res: Response) => {
   try {
     const userId = req.headers['x-user-id'] as string;
-    if (!userId) {
+    if (!userId || !isValidUuid(userId)) {
       return res.status(401).json({ success: false, error: { message: 'Unauthorized' } });
     }
 
@@ -43,18 +44,13 @@ router.get('/usage', async (req: Request, res: Response) => {
  *
  * INTERNAL ONLY — protected by requireInternalSecret middleware.
  * This endpoint is called by the review-service before creating each review.
- *
- * Uses a single SQL UPDATE with a conditional WHERE (reviews_used < reviews_limit)
- * to prevent race conditions when multiple review requests arrive simultaneously.
  */
-import { requireInternalSecret } from '../middleware/internalAuth.middleware';
-
 router.post('/usage/increment', requireInternalSecret, async (req: Request, res: Response) => {
   try {
     const { userId } = req.body;
 
-    if (!userId || typeof userId !== 'string') {
-      return res.status(400).json({ success: false, error: { message: 'userId is required' } });
+    if (!userId || !isValidUuid(userId)) {
+      return res.status(400).json({ success: false, error: { message: 'Valid userId is required' } });
     }
 
     const result = await SubscriptionModel.atomicIncrementUsage(userId);
