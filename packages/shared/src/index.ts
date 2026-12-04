@@ -13,6 +13,23 @@ export { createLogger } from './utils/logger';
 export type { Logger } from './utils/logger';
 export { requireEnv, optionalEnv, isProduction } from './utils/env';
 export {
+  getJwtSecret,
+  getInternalServiceSecret,
+  verifyInternalSecretHeader,
+  isValidUuid,
+  isValidRepoFullName,
+  isSafeGitRef,
+  isSafeRepoFilePath,
+  isValidReviewMode,
+  sanitizeReturnUrl,
+  sanitizeUserSettings,
+  getAllowedOrigins,
+  isOriginAllowed,
+  resolvePort,
+  buildRedisOptions,
+  buildPgConnection,
+} from './utils/security';
+export {
   AppError,
   AuthError,
   ForbiddenError,
