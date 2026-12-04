@@ -4,7 +4,7 @@
 
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { createLogger, AppError, ERROR_CODES } from '@aicr/shared';
+import { createLogger, AppError, ERROR_CODES, sanitizeUserSettings } from '@aicr/shared';
 import { GitHubService } from '../services/github.service';
 import { TokenService } from '../services/token.service';
 import { UserModel } from '../models/user.model';
@@ -74,7 +74,7 @@ export const AuthController = {
         throw new AppError('Missing authorization code', 400, ERROR_CODES.VALIDATION_ERROR);
       }
 
-      if (!state || typeof state !== 'string') {
+      if (!state || typeof state !== 'string' || !/^[0-9a-f]{64}$/.test(state)) {
         throw new AppError('Missing OAuth state parameter', 400, ERROR_CODES.OAUTH_FAILED);
       }
 
@@ -125,7 +125,7 @@ export const AuthController = {
       logger.info({ userId: user.id }, 'One-time auth code issued (60s TTL)');
 
       // Redirect to frontend with the opaque code — NOT the JWT
-      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3010';
+      const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:3010').replace(/\/+$/, '');
       res.redirect(`${frontendUrl}/auth/callback?code=${oneTimeCode}`);
     } catch (error) {
       next(error);
@@ -145,7 +145,7 @@ export const AuthController = {
     try {
       const { code } = req.body;
 
-      if (!code || typeof code !== 'string' || code.length !== 64) {
+      if (!code || typeof code !== 'string' || !/^[0-9a-f]{64}$/.test(code)) {
         throw new AppError('Invalid or missing code', 400, ERROR_CODES.VALIDATION_ERROR);
       }
 
@@ -300,18 +300,23 @@ export const AuthController = {
       }
 
       const { settings } = req.body;
-      if (!settings) {
-        throw new AppError('Settings payload is required', 400, ERROR_CODES.VALIDATION_ERROR);
+      let sanitizedSettings: Record<string, unknown>;
+      try {
+        sanitizedSettings = sanitizeUserSettings(settings);
+      } catch (err: any) {
+        throw new AppError(err.message || 'Invalid settings payload', 400, ERROR_CODES.VALIDATION_ERROR);
       }
 
-      // Merge existing settings with new ones
+      // Merge existing settings with sanitized new ones
       const user = await UserModel.findById(userId);
       if (!user) {
         throw new AppError('User not found', 404, ERROR_CODES.NOT_FOUND);
       }
 
-      const currentSettings = typeof (user as any).settings === 'string' ? JSON.parse((user as any).settings) : ((user as any).settings || {});
-      const newSettings = { ...currentSettings, ...settings };
+      const currentSettings = typeof (user as any).settings === 'string'
+        ? JSON.parse((user as any).settings)
+        : ((user as any).settings || {});
+      const newSettings = { ...currentSettings, ...sanitizedSettings };
       
       await UserModel.updateSettings(userId, newSettings);
 
