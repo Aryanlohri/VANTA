@@ -39,5 +39,5 @@ COPY --from=base /app/services/ai-service/dist ./services/ai-service/dist
 USER node
 EXPOSE 3004
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3004/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3004) + '/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "services/ai-service/dist/index.js"]
