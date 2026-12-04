@@ -5,7 +5,11 @@ import { io, Socket } from 'socket.io-client';
 import { queryClient } from './queryClient';
 import { reviewKeys } from './queries/useReviews';
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:3003';
+const WS_URL =
+  process.env.NEXT_PUBLIC_WS_URL ||
+  (process.env.NEXT_PUBLIC_API_URL
+    ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api(\/v1)?\/?$/, '')
+    : 'http://localhost:3000');
 
 export function useSocket(reviewId?: string) {
   const socketRef = useRef<Socket | null>(null);

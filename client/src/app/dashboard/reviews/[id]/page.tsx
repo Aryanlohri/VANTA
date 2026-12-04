@@ -75,32 +75,60 @@ export default function ReviewDetailPage() {
     return () => { unsub1(); unsub2(); unsub3(); };
   }, [onEvent, loadReview]);
 
-  // Listen to SSE Stream if processing
+  // Listen to SSE Stream if processing (uses Authorization header instead of URL query token)
   useEffect(() => {
     if (!review || review.status !== 'processing') return;
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
     const token = localStorage.getItem('aicr_token');
-    const evtSource = new EventSource(`${apiUrl}/reviews/${reviewId}/stream${token ? `?token=${token}` : ''}`);
+    if (!token) return;
 
-    evtSource.onmessage = (event) => {
+    const controller = new AbortController();
+
+    (async () => {
       try {
-        const data = JSON.parse(event.data);
-        if (data.text) {
-          setStreamedRawText((prev) => prev + data.text);
-        }
-      } catch (err) {
-        console.error('SSE Error parsing data:', err);
-      }
-    };
+        const response = await fetch(`${apiUrl}/reviews/${reviewId}/stream`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        });
+        if (!response.ok || !response.body) return;
 
-    evtSource.onerror = (err) => {
-      console.error('SSE connection error:', err);
-      evtSource.close();
-    };
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() ?? '';
+
+          for (const frame of frames) {
+            const dataLine = frame
+              .split('\n')
+              .find((line) => line.startsWith('data: '));
+            if (!dataLine) continue;
+            try {
+              const data = JSON.parse(dataLine.slice(6));
+              if (data.text) {
+                setStreamedRawText((prev) => prev + data.text);
+              }
+            } catch (err) {
+              console.error('SSE Error parsing data:', err);
+            }
+          }
+        }
+      } catch (err: unknown) {
+        if (!(err instanceof DOMException && err.name === 'AbortError')) {
+          console.error('SSE connection error:', err);
+        }
+      }
+    })();
 
     return () => {
-      evtSource.close();
+      controller.abort();
     };
   }, [review?.status, reviewId]);
 
