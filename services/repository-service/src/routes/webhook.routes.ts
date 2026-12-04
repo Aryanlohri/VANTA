@@ -7,7 +7,7 @@ const router = Router();
 // The controller will manually JSON.parse it after signature verification.
 router.post(
   '/github',
-  express.raw({ type: 'application/json' }),
+  express.raw({ type: 'application/json', limit: '2mb' }),
   WebhookController.handleGitHubWebhook
 );
 

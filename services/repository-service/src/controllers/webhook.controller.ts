@@ -1,7 +1,13 @@
 import { Request, Response } from 'express';
 import crypto from 'crypto';
 import axios from 'axios';
-import { createLogger, AppError, SERVICE_PORTS, EXTENSION_TO_LANGUAGE } from '@aicr/shared';
+import {
+  createLogger,
+  AppError,
+  SERVICE_PORTS,
+  EXTENSION_TO_LANGUAGE,
+  getInternalServiceSecret,
+} from '@aicr/shared';
 import { RepositoryModel } from '../models/repository.model';
 import { GitHubApi } from '../services/github.api';
 
@@ -74,10 +80,10 @@ export const WebhookController = {
     // Find the repo by its GitHub ID
     const repo = await RepositoryModel.findByGitHubIdOnly(githubRepoId);
     
-    if (!repo) {
-      logger.warn({ githubRepoId }, 'Webhook received for untracked repository');
-      return;
-    }
+      if (!repo || !repo.is_connected) {
+        logger.warn({ githubRepoId }, 'Webhook received for untracked or disconnected repository');
+        return;
+      }
 
     logger.info({ repoFullName: payload.repository.full_name, branch, commitSha }, 'Processing push event');
     
@@ -107,7 +113,11 @@ export const WebhookController = {
         commit_sha: commitSha,
         files
       }, {
-        headers: { 'x-user-id': repo.user_id }
+        headers: {
+          'x-user-id': repo.user_id,
+          'x-internal-secret': getInternalServiceSecret(),
+        },
+        timeout: 10000,
       });
 
       logger.info('Successfully triggered review for push event');
@@ -127,10 +137,10 @@ export const WebhookController = {
 
     const repo = await RepositoryModel.findByGitHubIdOnly(githubRepoId);
     
-    if (!repo) {
-      logger.warn({ githubRepoId }, 'Webhook received for untracked repository');
-      return;
-    }
+      if (!repo || !repo.is_connected) {
+        logger.warn({ githubRepoId }, 'Webhook received for untracked or disconnected repository');
+        return;
+      }
 
     try {
       const rawFiles = await GitHubApi.getPullRequestFiles(repo.user_id, payload.repository.owner.login, payload.repository.name, prNumber);
@@ -159,7 +169,11 @@ export const WebhookController = {
         commit_sha: headSha,
         files
       }, {
-        headers: { 'x-user-id': repo.user_id }
+        headers: {
+          'x-user-id': repo.user_id,
+          'x-internal-secret': getInternalServiceSecret(),
+        },
+        timeout: 10000,
       });
 
       logger.info('Successfully triggered review for pull request');
