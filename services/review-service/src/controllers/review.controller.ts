@@ -8,7 +8,13 @@ import {
   ReviewStatus,
   ERROR_CODES,
   MAX_FILES_PER_REVIEW,
+  MAX_FILE_SIZE,
+  MAX_LINES_PER_FILE,
   SERVICE_PORTS,
+  getInternalServiceSecret,
+  isValidUuid,
+  isValidReviewMode,
+  isSafeRepoFilePath,
 } from '@aicr/shared';
 import type { RelatedFileContext } from '@aicr/shared';
 import { ReviewModel } from '../models/review.model';
@@ -41,30 +47,31 @@ const logger = createLogger('review-service:controller');
 const AUTH_SERVICE_URL =
   process.env.AUTH_SERVICE_URL || `http://localhost:${SERVICE_PORTS.AUTH_SERVICE}`;
 
-let _internalSecret: string | null = null;
+const REPOSITORY_SERVICE_URL =
+  process.env.REPOSITORY_SERVICE_URL || `http://localhost:${SERVICE_PORTS.REPO_SERVICE}`;
 
-function getInternalSecret(): string {
-  if (_internalSecret) return _internalSecret;
-  const secret = process.env.INTERNAL_SERVICE_SECRET;
-  if (!secret || secret === 'REPLACE_WITH_GENERATED_SECRET_BEFORE_PRODUCTION') {
-    logger.fatal(
-      'INTERNAL_SERVICE_SECRET is not configured. ' +
-      'Review service cannot verify subscription limits.'
+async function verifyRepositoryOwnership(repoId: string, userId: string): Promise<void> {
+  try {
+    await axios.get(`${REPOSITORY_SERVICE_URL}/repos/${repoId}`, {
+      timeout: 5000,
+      headers: {
+        'x-user-id': userId,
+        'x-internal-secret': getInternalServiceSecret(),
+      },
+    });
+  } catch (err: any) {
+    if (axios.isAxiosError(err) && err.response?.status === 404) {
+      throw new NotFoundError('Repository', repoId);
+    }
+    logger.error({ err: err.message, repoId, userId }, 'Failed to verify repository ownership');
+    throw new AppError(
+      'Unable to verify repository ownership. Please try again.',
+      503,
+      ERROR_CODES.SERVICE_UNAVAILABLE
     );
-    process.exit(1);
   }
-  _internalSecret = secret;
-  return secret;
 }
 
-/**
- * Check and atomically increment the subscription usage counter for a user.
- * Returns { allowed: true } if the user is within their plan limit.
- * Returns { allowed: false, used, limit } if they have exceeded it.
- *
- * The increment is done server-side in the auth-service using an atomic
- * SQL UPDATE with a conditional WHERE clause to prevent race conditions.
- */
 async function checkAndIncrementUsage(userId: string): Promise<{
   allowed: boolean;
   used: number;
@@ -76,7 +83,7 @@ async function checkAndIncrementUsage(userId: string): Promise<{
       { userId },
       {
         timeout: 5000,
-        headers: { 'x-internal-secret': getInternalSecret() },
+        headers: { 'x-internal-secret': getInternalServiceSecret() },
       }
     );
     return res.data.data;
@@ -111,9 +118,39 @@ export const ReviewController = {
       if (!repo_id || !title || !files || !Array.isArray(files) || files.length === 0) {
         throw new ValidationError('Required: repo_id, title, files[]');
       }
+      if (!isValidUuid(repo_id)) {
+        throw new ValidationError('Invalid repo_id format');
+      }
+      if (typeof title !== 'string' || title.trim().length === 0 || title.length > 500) {
+        throw new ValidationError('Title must be a non-empty string under 500 characters');
+      }
+      if (mode !== undefined && !isValidReviewMode(mode)) {
+        throw new ValidationError('Invalid review mode. Allowed: standard, security, performance, style');
+      }
       if (files.length > MAX_FILES_PER_REVIEW) {
         throw new ValidationError(`Maximum ${MAX_FILES_PER_REVIEW} files per review`);
       }
+
+      for (const file of files) {
+        if (!file || typeof file !== 'object') {
+          throw new ValidationError('Each file entry must be an object');
+        }
+        if (!isSafeRepoFilePath(file.path)) {
+          throw new ValidationError('Invalid file path in files[]');
+        }
+        if (typeof file.content !== 'string' || file.content.length === 0) {
+          throw new ValidationError(`File '${file.path}' must have non-empty string content`);
+        }
+        if (Buffer.byteLength(file.content, 'utf8') > MAX_FILE_SIZE) {
+          throw new ValidationError(`File '${file.path}' exceeds maximum allowed size (${MAX_FILE_SIZE} bytes)`);
+        }
+        if (file.content.split('\n').length > MAX_LINES_PER_FILE) {
+          throw new ValidationError(`File '${file.path}' exceeds maximum ${MAX_LINES_PER_FILE} lines`);
+        }
+      }
+
+      // Enforce repository ownership before deducting quota or queuing AI work
+      await verifyRepositoryOwnership(repo_id, userId);
 
       // ── Subscription limit gate (atomic — prevents race conditions) ───────
       // Admins are exempt — they have unrestricted review creation.
@@ -188,8 +225,10 @@ export const ReviewController = {
       const userId = req.headers['x-user-id'] as string;
       if (!userId) throw new AppError('User ID required', 401, ERROR_CODES.UNAUTHORIZED);
 
-      const page = Number(req.query.page) || 1;
-      const limit = Math.min(Number(req.query.limit) || 20, 50);
+      const rawPage = Number(req.query.page);
+      const rawLimit = Number(req.query.limit);
+      const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+      const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(Math.floor(rawLimit), 50) : 20;
       const offset = (page - 1) * limit;
 
       const [reviews, total] = await Promise.all([
@@ -218,6 +257,7 @@ export const ReviewController = {
       if (!userId) throw new AppError('User ID required', 401, ERROR_CODES.UNAUTHORIZED);
 
       const id = req.params.id as string;
+      if (!isValidUuid(id)) throw new ValidationError('Invalid review ID format');
 
       const review = await ReviewModel.getFullReview(id);
 
@@ -245,6 +285,7 @@ export const ReviewController = {
       if (!userId) throw new AppError('User ID required', 401, ERROR_CODES.UNAUTHORIZED);
 
       const id = req.params.id as string;
+      if (!isValidUuid(id)) throw new ValidationError('Invalid review ID format');
       const deleted = await ReviewModel.deleteReview(id, userId);
       if (!deleted) throw new NotFoundError('Review', id);
 
@@ -264,6 +305,7 @@ export const ReviewController = {
       if (!userId) throw new AppError('User ID required', 401, ERROR_CODES.UNAUTHORIZED);
 
       const id = req.params.id as string;
+      if (!isValidUuid(id)) throw new ValidationError('Invalid review ID format');
       const fullReview = await ReviewModel.getFullReview(id);
 
       if (!fullReview || fullReview.user_id !== userId) {
@@ -302,7 +344,13 @@ export const ReviewController = {
           commitSha: fullReview.commit_sha,
           comments: githubComments,
         },
-        { headers: { 'x-user-id': userId } }
+        {
+          timeout: 15000,
+          headers: {
+            'x-user-id': userId,
+            'x-internal-secret': getInternalServiceSecret(),
+          },
+        }
       );
 
       logger.info({ reviewId: id }, 'Successfully posted PR review to GitHub manually');
@@ -350,6 +398,7 @@ export const ReviewController = {
       if (!userId) throw new AppError('User ID required', 401, ERROR_CODES.UNAUTHORIZED);
 
       const id = req.params.id as string;
+      if (!isValidUuid(id)) throw new ValidationError('Invalid review ID format');
       const fullReview = await ReviewModel.getFullReview(id);
 
       if (!fullReview || fullReview.user_id !== userId) {
