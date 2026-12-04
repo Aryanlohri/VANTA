@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI, SchemaType } from '@google/generative-ai';
 import IORedis from 'ioredis';
-import { createLogger } from '@aicr/shared';
+import { createLogger, buildRedisOptions } from '@aicr/shared';
 import type { AIReviewResponse, RelatedFileContext } from '@aicr/shared';
 import { buildReviewPrompt, REVIEW_SYSTEM_INSTRUCTION } from '../prompts/base';
 import { JAVASCRIPT_HINTS } from '../prompts/javascript';
@@ -21,7 +21,11 @@ import {
 } from './rag.service';
 
 const logger = createLogger('ai-service:gemini');
-const redisPub = new IORedis(process.env.REDIS_URL || 'redis://localhost:6379');
+const redisPubCfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379');
+const redisPub = new IORedis(redisPubCfg.url, redisPubCfg.options);
+redisPub.on('error', (err) => {
+  logger.error({ err: err.message }, 'Redis publisher error in ai-service');
+});
 
 const LANGUAGE_HINTS: Record<string, string> = {
   javascript: JAVASCRIPT_HINTS,

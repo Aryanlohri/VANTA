@@ -1,7 +1,7 @@
 import { Worker, Queue } from 'bullmq';
 import IORedis from 'ioredis';
 import { createHash } from 'crypto';
-import { QUEUE_NAMES, createLogger } from '@aicr/shared';
+import { QUEUE_NAMES, createLogger, buildRedisOptions } from '@aicr/shared';
 import type { ReviewJobData, ReviewJobResult } from '@aicr/shared';
 import { GeminiService } from '../services/gemini.service';
 import { GEMINI_CONFIG, RAG_CONFIG } from '../services/rag.service';
@@ -14,9 +14,10 @@ let connection: IORedis | null = null;
 let resultsQueue: Queue | null = null;
 
 export function startAIWorker() {
-  connection = new IORedis(process.env.REDIS_URL || 'redis://localhost:6379', {
+  const redisCfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379', {
     maxRetriesPerRequest: null,
   });
+  connection = new IORedis(redisCfg.url, redisCfg.options);
 
   // Queue to publish results back
   resultsQueue = new Queue(QUEUE_NAMES.REVIEW_RESULTS, { connection });
