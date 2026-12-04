@@ -48,7 +48,7 @@ export const UserModel = {
   }): Promise<User> {
     const existing = await UserModel.findByGitHubId(data.github_id);
 
-      const adminUsernames = (process.env.ADMIN_GITHUB_USERNAMES || '').split(',').map(s => s.trim().toLowerCase());
+      const adminUsernames = (process.env.ADMIN_GITHUB_USERNAMES || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
       const role = adminUsernames.includes(data.username.toLowerCase()) ? 'admin' : 'user';
 
       if (existing) {
