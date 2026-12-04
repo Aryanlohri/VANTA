@@ -5,15 +5,16 @@
 import { Request, Response, NextFunction } from 'express';
 import { RateLimiterRedis } from 'rate-limiter-flexible';
 import IORedis from 'ioredis';
-import { createLogger, RateLimitError } from '@aicr/shared';
+import { createLogger, RateLimitError, buildRedisOptions } from '@aicr/shared';
 
 const logger = createLogger('api-gateway:rate-limit');
 
 // Use a shared Redis instance for distributed rate limiting
-const redisClient = new IORedis(process.env.REDIS_URL || 'redis://localhost:6379', {
+const redisCfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379', {
   enableOfflineQueue: false, // Return error immediately if redis is down
   maxRetriesPerRequest: 1,
 });
+const redisClient = new IORedis(redisCfg.url, redisCfg.options);
 
 redisClient.on('error', (err) => {
   logger.error({ err: err.message }, 'Redis connection error in rate limiter');
