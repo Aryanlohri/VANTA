@@ -3,7 +3,7 @@
 // ============================================
 
 import { createProxyMiddleware, fixRequestBody, Options } from 'http-proxy-middleware';
-import { SERVICE_PORTS, createLogger } from '@aicr/shared';
+import { SERVICE_PORTS, createLogger, getInternalServiceSecret } from '@aicr/shared';
 
 const logger = createLogger('api-gateway:proxy');
 
@@ -30,9 +30,13 @@ function createServiceProxy(serviceName: string, target: string, pathRewrite?: R
     timeout: 30000,
     proxyTimeout: 30000,
     on: {
-      proxyReq: (proxyReq, req: any, res: any) => {
+      proxyReq: (proxyReq, req: any, _res: any) => {
+        // Attach trusted internal secret on all proxied calls so downstream services
+        // can verify traffic originated from the gateway (not direct external callers).
+        proxyReq.setHeader('x-internal-secret', getInternalServiceSecret());
+
         logger.info(
-          { service: serviceName, method: req.method, path: req.originalUrl, target: `${target}${proxyReq.path}` },
+          { service: serviceName, method: req.method, path: req.originalUrl?.split('?')[0], target: `${target}${proxyReq.path}` },
           'Proxying request'
         );
         // Re-serialize body that was consumed by express.json()
@@ -59,27 +63,50 @@ function createServiceProxy(serviceName: string, target: string, pathRewrite?: R
 }
 
 /** Proxy for Auth Service */
-// Express strips /api (via app.use) and /auth (via router.use), so req.url = /github
-// We need to prepend /auth back so it hits the auth service at /auth/github
 export const authProxy = createServiceProxy('auth', SERVICE_URLS.auth, {
   '^/': '/auth/',
 });
 
 /** Proxy for Repository Service */
-// Same: req.url = / or /github or /:id/files, prepend /repos
 export const repoProxy = createServiceProxy('repos', SERVICE_URLS.repos, {
   '^/': '/repos/',
 });
 
 /** Proxy for Review Service */
-// Same: req.url = / or /:id, prepend /reviews
 export const reviewProxy = createServiceProxy('reviews', SERVICE_URLS.reviews, {
   '^/': '/reviews/',
 });
 
-
-
 /** Proxy for Webhooks (handled by Repository Service) */
 export const webhookProxy = createServiceProxy('webhooks', SERVICE_URLS.repos, {
   '^/': '/webhooks/',
+});
+
+/** Proxy for Socket.IO WebSocket & polling connections to Review Service */
+export const wsProxy = createProxyMiddleware({
+  target: SERVICE_URLS.reviews,
+  changeOrigin: true,
+  ws: true,
+  pathFilter: '/socket.io',
+  on: {
+    proxyReq: (proxyReq) => {
+      proxyReq.removeHeader('x-user-id');
+      proxyReq.removeHeader('x-user-role');
+      proxyReq.setHeader('x-internal-secret', getInternalServiceSecret());
+    },
+    proxyReqWs: (proxyReq) => {
+      proxyReq.removeHeader('x-user-id');
+      proxyReq.removeHeader('x-user-role');
+      proxyReq.setHeader('x-internal-secret', getInternalServiceSecret());
+    },
+    error: (err, _req: any, res: any) => {
+      logger.error({ err }, 'WebSocket proxy error');
+      if (res && typeof res.headersSent === 'boolean' && !res.headersSent && typeof res.status === 'function') {
+        res.status(502).json({
+          success: false,
+          error: { code: 'SERVICE_UNAVAILABLE', message: 'WebSocket service unavailable' },
+        });
+      }
+    },
+  },
 });
