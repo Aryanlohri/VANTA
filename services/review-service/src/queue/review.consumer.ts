@@ -1,7 +1,7 @@
 import { Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import axios from 'axios';
-import { QUEUE_NAMES, WS_EVENTS, createLogger, ReviewStatus } from '@aicr/shared';
+import { QUEUE_NAMES, WS_EVENTS, createLogger, ReviewStatus, buildRedisOptions } from '@aicr/shared';
 import type { ReviewJobResult } from '@aicr/shared';
 import { ReviewModel } from '../models/review.model';
 import type { Server as SocketServer } from 'socket.io';
@@ -25,9 +25,10 @@ const reviewFileProgress = new Map<string, number>();
 export function initResultConsumer(socketIo: SocketServer) {
   io = socketIo;
 
-  connection = new IORedis(process.env.REDIS_URL || 'redis://localhost:6379', {
+  const redisCfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379', {
     maxRetriesPerRequest: null,
   });
+  connection = new IORedis(redisCfg.url, redisCfg.options);
 
   worker = new Worker(
     QUEUE_NAMES.REVIEW_RESULTS,

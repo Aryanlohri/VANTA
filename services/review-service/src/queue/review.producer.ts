@@ -1,13 +1,14 @@
 import { Queue } from 'bullmq';
 import IORedis from 'ioredis';
-import { QUEUE_NAMES, createLogger } from '@aicr/shared';
+import { QUEUE_NAMES, createLogger, buildRedisOptions } from '@aicr/shared';
 import type { ReviewJobData } from '@aicr/shared';
 
 const logger = createLogger('review-service:producer');
 
-const connection = new IORedis(process.env.REDIS_URL || 'redis://localhost:6379', {
+const redisCfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379', {
   maxRetriesPerRequest: null,
 });
+const connection = new IORedis(redisCfg.url, redisCfg.options);
 
 const reviewQueue = new Queue(QUEUE_NAMES.REVIEW_PROCESSING, { connection });
 
