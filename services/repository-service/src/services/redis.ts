@@ -1,17 +1,17 @@
 import Redis from 'ioredis';
-import { createLogger } from '@aicr/shared';
+import { createLogger, buildRedisOptions } from '@aicr/shared';
 
 const logger = createLogger('repository-service:redis');
 
-const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
-
-export const redis = new Redis(REDIS_URL, {
+const cfg = buildRedisOptions(process.env.REDIS_URL || 'redis://localhost:6379', {
   maxRetriesPerRequest: null,
-  retryStrategy(times) {
+  retryStrategy(times: number) {
     const delay = Math.min(times * 50, 2000);
     return delay;
   },
 });
+
+export const redis = new Redis(cfg.url, cfg.options);
 
 redis.on('error', (err) => {
   logger.error({ err }, 'Redis connection error in repository-service');
