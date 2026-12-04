@@ -3,19 +3,10 @@
 // ============================================
 
 import jwt from 'jsonwebtoken';
-import { createLogger, AuthError, ERROR_CODES } from '@aicr/shared';
+import { createLogger, AuthError, ERROR_CODES, getJwtSecret } from '@aicr/shared';
 import type { JwtPayload, AuthTokens } from '@aicr/shared';
 
 const logger = createLogger('auth-service:jwt');
-
-function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret === 'change_me_to_a_random_64_char_hex_string') {
-    logger.warn('Using default JWT secret — NOT SAFE FOR PRODUCTION');
-    return 'dev-jwt-secret-not-for-production';
-  }
-  return secret;
-}
 
 function getExpiresIn(): string {
   return process.env.JWT_EXPIRES_IN || '7d';
