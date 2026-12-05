@@ -13,6 +13,7 @@ import {
 import { ThinkingOrb } from 'thinking-orbs';
 import { MetalFx, MetalBadge, useMetalBend } from '@/components/ui/MetalFx';
 import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { VantaNotFound } from '@/components/ui/VantaNotFound';
 import { reviewApi } from '@/lib/api';
 import { useSocket } from '@/lib/socket';
 import { timeAgo } from '@/lib/timeAgo';
@@ -195,11 +196,7 @@ export default function ReviewDetailPage() {
   }
 
   if (!review) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-lg" style={{ color: 'var(--color-text-secondary)' }}>Review not found</p>
-      </div>
-    );
+    return <VantaNotFound inDashboard />;
   }
 
   const currentFile = review.files?.[activeFile];

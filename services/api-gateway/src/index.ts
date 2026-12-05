@@ -110,6 +110,17 @@ app.use(rateLimitMiddleware);
 // ---- Service Routes ----
 app.use('/api', routes);
 
+// ---- 404 Catch-All ----
+app.use((_req, res) => {
+  res.status(404).json({
+    success: false,
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Endpoint not found in VANTA API Gateway',
+    },
+  });
+});
+
 // ---- Error Handler ----
 app.use(errorHandler);
 
