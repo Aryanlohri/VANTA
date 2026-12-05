@@ -120,11 +120,13 @@ export function NewReviewButton({
     };
   }, [animated]);
 
+  const hasLabel = label !== null && label !== undefined && label !== false;
   const buttonClassName = cn(
     'btn-get-started',
     styles.button,
     size === 'small' && styles.small,
     size === 'large' && styles.large,
+    !hasLabel && styles.iconOnly,
     width === 'full' && styles.fullWidth,
     align === 'start' && styles.alignStart,
     animated && fxAvailable && styles.animated,
@@ -133,7 +135,7 @@ export function NewReviewButton({
   const buttonContents = (
     <>
       {icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
-      <span>{label}</span>
+      {hasLabel && <span>{label}</span>}
     </>
   );
 

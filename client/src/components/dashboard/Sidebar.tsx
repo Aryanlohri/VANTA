@@ -111,31 +111,36 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
         <div className="p-3 shrink-0 overflow-visible relative">
           <NewReviewButton
             href="/dashboard/reviews/new"
-            icon={(
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center">
-                <Plus size={15} strokeWidth={1.8} />
-              </span>
-            )}
-            label={(
-              <m.span
-                initial={false}
-                animate={{ opacity: isExpanded ? 1 : 0, x: isExpanded ? 0 : -6 }}
-                transition={{
-                  opacity: isExpanded ? { duration: 0.26, delay: 0.12, ease: 'easeOut' } : { duration: 0.15, ease: 'linear' },
-                  x: isExpanded ? { duration: 0.26, delay: 0.12, ease: 'easeOut' } : { duration: 0.15, ease: 'linear' },
-                }}
-                className="whitespace-nowrap font-medium"
-              >
-                New Review
-              </m.span>
-            )}
+            icon={
+              isExpanded ? (
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center">
+                  <Plus size={15} strokeWidth={1.8} />
+                </span>
+              ) : (
+                <Plus size={16} strokeWidth={1.8} />
+              )
+            }
+            label={
+              isExpanded ? (
+                <m.span
+                  initial={false}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.26, delay: 0.12, ease: 'easeOut' }}
+                  className="whitespace-nowrap font-medium"
+                >
+                  New Review
+                </m.span>
+              ) : null
+            }
             width={isExpanded ? 'full' : 'auto'}
+            align={isExpanded ? 'start' : 'center'}
             size="large"
-            animated={false}
+            animated
             aria-label="New Review"
+            title="New Review"
             className={cn(
-              'h-10 overflow-hidden text-[11px] font-medium uppercase tracking-[0.18em] transition-all duration-300 ease-out',
-              isExpanded ? 'px-0' : 'w-10 px-0'
+              'h-10 text-[11px] font-medium uppercase tracking-[0.18em] transition-all duration-300 ease-out',
+              isExpanded ? 'px-0 pr-4' : 'w-10 px-0'
             )}
           />
         </div>

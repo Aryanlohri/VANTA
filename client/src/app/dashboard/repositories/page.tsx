@@ -114,12 +114,13 @@ export default function RepositoriesPage() {
         title="Repositories"
         subtitle={`${connected.length} connected ${connected.length === 1 ? 'repository' : 'repositories'}`}
         action={
-          <button onClick={loadGithubRepos}
-            className="btn-metal flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
-          >
-            <Plus size={16} strokeWidth={1.5} />
-            Connect Repository
-          </button>
+          <NewReviewButton
+            onClick={loadGithubRepos}
+            label="Connect Repository"
+            icon={<Plus size={16} strokeWidth={1.5} />}
+            size="large"
+            animated
+          />
         }
       />
 
@@ -199,11 +200,13 @@ export default function RepositoriesPage() {
             {connected.length === 0 ? 'Connect a GitHub repository to start reviewing code' : 'Try adjusting your search or filters'}
           </p>
           {connected.length === 0 && (
-            <button onClick={loadGithubRepos}
-              className="btn-metal inline-flex items-center justify-center gap-2 px-5 h-10 rounded-lg text-[13px] font-medium tracking-wider uppercase"
-            >
-              <Plus size={16} strokeWidth={1.5} /> Connect Your First Repo
-            </button>
+            <NewReviewButton
+              onClick={loadGithubRepos}
+              label="Connect Your First Repo"
+              icon={<Plus size={16} strokeWidth={1.5} />}
+              size="large"
+              animated
+            />
           )}
         </div>
       ) : (
