@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { m, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, GitBranch, FileCode, Plus, LogOut,
-  Shield, Activity, Menu, Settings, User
+  Shield, Activity, Menu, Settings
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -38,7 +38,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
   const popoverRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   
-  const isExpanded = !collapsed || isHovered;
+  const isExpanded = isMobileOpen || !collapsed || isHovered;
 
   // Close popover on outside click
   useEffect(() => {
@@ -272,16 +272,13 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
                   <p className="text-xs font-medium text-[#e8e8e8] truncate">{(user as any)?.display_name || (user as any)?.first_name || user?.username}</p>
                   <p className="text-[10px] text-[#616161] truncate">{user?.email}</p>
                 </div>
-                <Link 
+                <Link
                   href="/dashboard/settings"
                   onClick={() => setPopoverOpen(false)}
                   className="w-full text-left px-3 py-1.5 text-xs text-[#898989] hover:text-[#e8e8e8] hover:bg-white/5 transition-colors flex items-center gap-2"
                 >
-                  <Settings size={14} /> Settings
+                  <Settings size={14} /> Settings &amp; Preferences
                 </Link>
-                <button className="w-full text-left px-3 py-1.5 text-xs text-[#898989] hover:text-[#e8e8e8] hover:bg-white/5 transition-colors flex items-center gap-2">
-                  <User size={14} /> Profile
-                </button>
                 <button 
                   onClick={logout}
                   className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:text-red-300 hover:bg-red-400/10 transition-colors flex items-center gap-2 mt-1 border-t border-[var(--color-border)] pt-2"

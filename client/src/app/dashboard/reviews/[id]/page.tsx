@@ -138,9 +138,10 @@ export default function ReviewDetailPage() {
     try {
       await reviewApi.postToGitHub(review.id);
       setPostedToGithub(true);
+      toast.notify('Review posted to GitHub Pull Request');
     } catch (error) {
       console.error('Failed to post to GitHub:', error);
-      alert('Failed to post review to GitHub. Please try again.');
+      toast.notify('Failed to post review to GitHub. Please try again.');
     } finally {
       setPostingToGithub(false);
     }
@@ -149,6 +150,7 @@ export default function ReviewDetailPage() {
   function handleCopyCode(code: string, commentId: string) {
     navigator.clipboard.writeText(code).then(() => {
       setCopiedId(commentId);
+      toast.notify('Snippet copied to clipboard');
       setTimeout(() => setCopiedId(null), 2000);
     });
   }

@@ -10,6 +10,7 @@ import { NewReviewButton } from '@/components/ui/NewReviewButton';
 import Link from 'next/link';
 import { repoApi, reviewApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/auth';
+import { toast } from '@/lib/toast';
 import { FileTree } from '@/components/FileTree';
 
 export default function NewReviewPage() {
@@ -122,9 +123,10 @@ export default function NewReviewPage() {
       const status = error?.response?.status;
       const msg =
         status === 429
-          ? error?.response?.data?.error?.message || 'You have reached your review quota for this billing period. Upgrade your plan to continue.'
+          ? error?.response?.data?.error?.message || 'Monthly quota reached (4 reviews/month).'
           : 'Failed to submit review. Please try again.';
       setSubmitError(msg);
+      toast.notify(msg);
       setSubmitting(false);
     }
   }

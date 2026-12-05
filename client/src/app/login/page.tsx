@@ -6,7 +6,7 @@ import { GitBranch, Shield, Zap, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { enableDemoMode } from '@/lib/demoData';
-import { MetalFx } from '@/components/ui/MetalFx';
+import { toast } from '@/lib/toast';
 import { LoadingSphere } from '@/components/ui/LoadingSphere';
 import { useAuthStore } from '@/lib/auth';
 
@@ -32,6 +32,7 @@ export default function LoginPage() {
       window.location.href = response.data.data.url;
     } catch (error) {
       console.error('Login failed:', error);
+      toast.notify('Unable to start GitHub login. Please try again.');
       setLoginLoading(false);
     }
   };

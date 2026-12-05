@@ -100,7 +100,11 @@ export default function RepositoriesPage() {
     return matchesSearch && matchesLang && matchesVis;
   }).sort((a, b) => {
     if (sort === 'name') return a.name.localeCompare(b.name);
-    // TODO: implement score sorting if available
+    if (sort === 'score') {
+      const scoreA = repoStats[a.id]?.avgScore ?? -1;
+      const scoreB = repoStats[b.id]?.avgScore ?? -1;
+      return scoreB - scoreA;
+    }
     return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
   });
 
