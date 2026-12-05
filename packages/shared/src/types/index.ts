@@ -36,6 +36,21 @@ export enum ReviewMode {
 
 // ---- User ----
 
+export interface UserSettings {
+  reviewMode?: 'standard' | 'security' | 'performance' | 'style';
+  defaultMode?: 'standard' | 'security' | 'performance' | 'style';
+  customInstructions?: string;
+  ignoredPaths?: string;
+  autoCommitReview?: boolean;
+  autoReviewPRs?: boolean;
+  autoPostPrComments?: boolean;
+  respectIgnorePaths?: boolean;
+  emailNotifications?: boolean;
+  compactView?: boolean;
+  showLineNumbers?: boolean;
+  theme?: 'dark' | 'light' | 'system';
+}
+
 export interface User {
   id: string;
   github_id: number;
@@ -44,6 +59,7 @@ export interface User {
   avatar_url: string;
   access_token_encrypted: string;
   role?: 'admin' | 'user';
+  settings?: UserSettings;
   created_at: Date;
   updated_at: Date;
 }
@@ -54,6 +70,7 @@ export interface UserPublic {
   email: string | null;
   avatar_url: string;
   role?: 'admin' | 'user';
+  settings?: UserSettings;
   created_at: Date;
 }
 
@@ -200,6 +217,7 @@ export interface JwtPayload {
   userId: string;
   username: string;
   role?: 'admin' | 'user';
+  settings?: UserSettings;
   iat?: number;
   exp?: number;
 }

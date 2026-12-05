@@ -109,6 +109,13 @@ export const UserModel = {
       email: user.email,
       avatar_url: user.avatar_url,
       role: resolveEffectiveRole(user.username),
+      settings: (() => {
+        const raw = (user as any).settings;
+        if (typeof raw === 'string') {
+          try { return JSON.parse(raw); } catch { return {}; }
+        }
+        return raw && typeof raw === 'object' ? raw : {};
+      })(),
       created_at: user.created_at,
     };
   },

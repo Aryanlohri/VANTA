@@ -26,6 +26,7 @@ export {
   isValidReviewMode,
   sanitizeReturnUrl,
   sanitizeUserSettings,
+  shouldIgnoreFilePath,
   getAllowedOrigins,
   isOriginAllowed,
   resolvePort,

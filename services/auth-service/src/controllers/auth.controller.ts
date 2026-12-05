@@ -270,6 +270,32 @@ export const AuthController = {
    * Returns auth platform metrics.
    * Protected: requires admin role.
    */
+  /**
+   * GET /auth/settings/:userId
+   * INTERNAL ONLY — returns user settings for webhook triggers.
+   */
+  async getUserSettings(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.params.userId as string;
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+        throw new AppError('Invalid user ID format', 400, ERROR_CODES.VALIDATION_ERROR);
+      }
+
+      const user = await UserModel.findById(userId);
+      if (!user) {
+        throw new AppError('User not found', 404, ERROR_CODES.NOT_FOUND);
+      }
+
+      const publicUser = UserModel.toPublic(user);
+      res.json({
+        success: true,
+        data: publicUser.settings || {},
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async getMetrics(req: Request, res: Response, next: NextFunction) {
     try {
       const db = require('../config/database').getDb();

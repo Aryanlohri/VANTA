@@ -29,6 +29,9 @@ router.post('/verify', requireInternalSecret, AuthController.verifyToken);
 // Get decrypted GitHub token — used by repository-service to call GitHub API
 router.get('/token/:userId', requireInternalSecret, AuthController.getGitHubToken);
 
+// Get user automation/review settings — used by repository-service webhooks
+router.get('/settings/:userId', requireInternalSecret, AuthController.getUserSettings);
+
 // ── Protected routes (Gateway internal secret + JWT required) ──────────────
 
 // Get current user profile

@@ -12,6 +12,7 @@ import {
   isValidReviewMode,
   sanitizeReturnUrl,
   sanitizeUserSettings,
+  shouldIgnoreFilePath,
   getAllowedOrigins,
   isOriginAllowed,
   resolvePort,
@@ -119,16 +120,27 @@ describe('Security Utilities', () => {
   describe('Settings Sanitization', () => {
     it('strips __proto__, constructor, prototype, and arbitrary keys', () => {
       const malicious = JSON.parse(
-        '{"__proto__":{"isAdmin":true},"constructor":{"bad":1},"evilKey":"drop","emailNotifications":true,"defaultMode":"security","customInstructions":"Focus on auth"}'
+        '{"__proto__":{"isAdmin":true},"constructor":{"bad":1},"evilKey":"drop","emailNotifications":true,"autoCommitReview":false,"reviewMode":"security","ignoredPaths":"dist/, *.min.js","customInstructions":"Focus on auth"}'
       );
       const result = sanitizeUserSettings(malicious);
       expect(Object.prototype.hasOwnProperty.call(result, '__proto__')).toBe(false);
       expect(Object.prototype.hasOwnProperty.call(result, 'constructor')).toBe(false);
       expect(result).toEqual({
         emailNotifications: true,
-        defaultMode: 'security',
+        autoCommitReview: false,
+        reviewMode: 'security',
+        ignoredPaths: 'dist/, *.min.js',
         customInstructions: 'Focus on auth',
       });
+    });
+
+    it('matches ignored paths safely without regex backtracking', () => {
+      const rules = 'node_modules/, dist/, *.min.js, package-lock.json';
+      expect(shouldIgnoreFilePath('dist/index.js', rules)).toBe(true);
+      expect(shouldIgnoreFilePath('client/node_modules/a.js', rules)).toBe(true);
+      expect(shouldIgnoreFilePath('assets/app.min.js', rules)).toBe(true);
+      expect(shouldIgnoreFilePath('package-lock.json', rules)).toBe(true);
+      expect(shouldIgnoreFilePath('src/index.ts', rules)).toBe(false);
     });
   });
 

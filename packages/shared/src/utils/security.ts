@@ -195,13 +195,22 @@ export function sanitizeUserSettings(input: unknown): Record<string, unknown> {
 
     switch (key) {
       case 'emailNotifications':
+      case 'autoCommitReview':
       case 'autoReviewPRs':
+      case 'autoPostPrComments':
+      case 'respectIgnorePaths':
       case 'compactView':
       case 'showLineNumbers':
         if (typeof raw[key] === 'boolean') safe[key] = raw[key];
         break;
       case 'defaultMode':
+      case 'reviewMode':
         if (isValidReviewMode(raw[key])) safe[key] = raw[key];
+        break;
+      case 'ignoredPaths':
+        if (typeof raw[key] === 'string') {
+          safe[key] = raw[key].slice(0, 1000).trim();
+        }
         break;
       case 'theme':
         if (raw[key] === 'dark' || raw[key] === 'light' || raw[key] === 'system') {
@@ -220,6 +229,31 @@ export function sanitizeUserSettings(input: unknown): Record<string, unknown> {
   }
 
   return safe;
+}
+
+/**
+ * Safe pattern check for comma-separated .vantaignore glob-style entries (no ReDoS).
+ */
+export function shouldIgnoreFilePath(filePath: string, ignoredPathsRaw?: string): boolean {
+  if (!ignoredPathsRaw || !filePath) return false;
+  const normalizedPath = filePath.toLowerCase();
+  const patterns = ignoredPathsRaw
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const pat of patterns) {
+    if (pat.endsWith('/')) {
+      const dir = pat.slice(0, -1);
+      if (normalizedPath.startsWith(`${dir}/`) || normalizedPath.includes(`/${dir}/`)) return true;
+    } else if (pat.startsWith('*.')) {
+      const suffix = pat.slice(1);
+      if (normalizedPath.endsWith(suffix)) return true;
+    } else if (normalizedPath === pat || normalizedPath.endsWith(`/${pat}`)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /**

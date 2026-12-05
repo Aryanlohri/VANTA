@@ -7,13 +7,30 @@ import {
   SERVICE_PORTS,
   EXTENSION_TO_LANGUAGE,
   getInternalServiceSecret,
+  shouldIgnoreFilePath,
+  isValidReviewMode,
 } from '@aicr/shared';
+import type { UserSettings } from '@aicr/shared';
 import { RepositoryModel } from '../models/repository.model';
 import { GitHubApi } from '../services/github.api';
 
 const logger = createLogger('repository-service:webhook');
 
 const REVIEW_SERVICE_URL = process.env.REVIEW_SERVICE_URL || `http://localhost:${SERVICE_PORTS.REVIEW_SERVICE}`;
+const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || `http://localhost:${SERVICE_PORTS.AUTH_SERVICE}`;
+
+async function fetchUserSettings(userId: string): Promise<UserSettings> {
+  try {
+    const res = await axios.get(`${AUTH_SERVICE_URL}/auth/settings/${userId}`, {
+      timeout: 4000,
+      headers: { 'x-internal-secret': getInternalServiceSecret() },
+    });
+    return (res.data?.data as UserSettings) || {};
+  } catch (err: any) {
+    logger.warn({ userId, err: err.message }, 'Could not fetch user settings; using safe webhook defaults');
+    return {};
+  }
+}
 
 export const WebhookController = {
   /**
@@ -85,7 +102,22 @@ export const WebhookController = {
         return;
       }
 
-    logger.info({ repoFullName: payload.repository.full_name, branch, commitSha }, 'Processing push event');
+    const userSettings = await fetchUserSettings(repo.user_id);
+
+    // Commit reviews on push are optional and disabled by default unless opted-in in Settings
+    if (userSettings.autoCommitReview !== true) {
+      logger.info({ repoFullName: payload.repository.full_name, commitSha }, 'Skipping commit review on push (disabled in user settings)');
+      return;
+    }
+
+    const preferredMode = isValidReviewMode(userSettings.reviewMode)
+      ? userSettings.reviewMode
+      : isValidReviewMode(userSettings.defaultMode)
+        ? userSettings.defaultMode
+        : 'standard';
+    const respectIgnores = userSettings.respectIgnorePaths !== false;
+
+    logger.info({ repoFullName: payload.repository.full_name, branch, commitSha }, 'Processing opt-in commit review on push');
     
     try {
       const rawFiles = await GitHubApi.getCommitFiles(repo.user_id, payload.repository.owner.login, payload.repository.name, commitSha);
@@ -100,7 +132,7 @@ export const WebhookController = {
             language: EXTENSION_TO_LANGUAGE[ext] || null
           };
         })
-        .filter((f: any) => f.language); // Only review supported source code files
+        .filter((f: any) => f.language && (!respectIgnores || !shouldIgnoreFilePath(f.path, userSettings.ignoredPaths))); // Only review supported non-ignored source files
 
       if (files.length === 0) {
         logger.info('No supported code files changed in commit');
@@ -110,6 +142,7 @@ export const WebhookController = {
       await axios.post(`${REVIEW_SERVICE_URL}/reviews`, {
         repo_id: repo.id,
         title: `Commit Review: ${commitSha.substring(0, 7)}`,
+        mode: preferredMode,
         commit_sha: commitSha,
         files
       }, {
@@ -142,6 +175,19 @@ export const WebhookController = {
         return;
       }
 
+    const userSettings = await fetchUserSettings(repo.user_id);
+    if (userSettings.autoReviewPRs === false) {
+      logger.info({ repoFullName: payload.repository.full_name, prNumber }, 'Skipping PR review (disabled in user settings)');
+      return;
+    }
+
+    const preferredMode = isValidReviewMode(userSettings.reviewMode)
+      ? userSettings.reviewMode
+      : isValidReviewMode(userSettings.defaultMode)
+        ? userSettings.defaultMode
+        : 'standard';
+    const respectIgnores = userSettings.respectIgnorePaths !== false;
+
     try {
       const rawFiles = await GitHubApi.getPullRequestFiles(repo.user_id, payload.repository.owner.login, payload.repository.name, prNumber);
       
@@ -155,7 +201,7 @@ export const WebhookController = {
             language: EXTENSION_TO_LANGUAGE[ext] || null
           };
         })
-        .filter((f: any) => f.language);
+        .filter((f: any) => f.language && (!respectIgnores || !shouldIgnoreFilePath(f.path, userSettings.ignoredPaths)));
 
       if (files.length === 0) {
         logger.info('No supported code files changed in PR');
@@ -165,6 +211,7 @@ export const WebhookController = {
       await axios.post(`${REVIEW_SERVICE_URL}/reviews`, {
         repo_id: repo.id,
         title: `PR Review: #${prNumber} ${prTitle}`,
+        mode: preferredMode,
         pull_request_number: prNumber,
         commit_sha: headSha,
         files
