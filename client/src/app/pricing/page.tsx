@@ -28,9 +28,9 @@ const PLANS: PlanTier[] = [
     tagline: 'Default quota provisioned for every new account.',
     monthlyPrice: 0,
     annualPrice: 0,
-    reviewsLimit: '5 reviews / month',
+    reviewsLimit: '4 reviews / month',
     features: [
-      '5 AI code reviews per month',
+      '4 AI code reviews per month (current beta hard cap)',
       'Up to 20 files per review (5,000 lines/file)',
       '13 supported languages',
       'Monaco inline annotation viewer',
@@ -96,7 +96,7 @@ const PLANS: PlanTier[] = [
 ];
 
 const COMPARISON_ROWS = [
-  { label: 'Monthly Review Quota', free: '5', pro: '100', team: '500', selfHosted: 'Your Key' },
+  { label: 'Monthly Review Quota', free: '4', pro: '4 (Beta Cap)', team: '4 (Beta Cap)', selfHosted: 'Your Key' },
   { label: 'Max Files per Review', free: '20', pro: '20', team: '20', selfHosted: 'Configurable' },
   { label: 'Max File Size', free: '500 KB', pro: '500 KB', team: '500 KB', selfHosted: 'Configurable' },
   { label: 'Inline GitHub PR Comments', free: 'Included', pro: 'Included', team: 'Included', selfHosted: 'Included' },
@@ -112,7 +112,7 @@ const FAQS = [
   },
   {
     q: 'Why are Free, Pro, and Team tiers shown in the codebase?',
-    a: 'VANTA implements a real Razorpay subscription & quota pipeline (`auth.subscriptions` with `free: 5`, `pro: 100`, `team: 500` in `services/auth-service`) to model atomic quota checks in SQL (`reviews_used < reviews_limit`).',
+    a: 'VANTA implements a real Razorpay subscription & quota pipeline (`auth.subscriptions` currently hard-capped at `4 reviews / month` per user in `services/auth-service`) using atomic SQL quota checks (`reviews_used < LEAST(reviews_limit, 4)`).',
   },
   {
     q: 'What counts as one review against the quota?',

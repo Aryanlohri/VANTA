@@ -4,7 +4,10 @@
 
 import { Router, Request, Response } from 'express';
 import { createLogger, isValidUuid } from '@aicr/shared';
-import { SubscriptionModel } from '../models/subscription.model';
+import {
+  SubscriptionModel,
+  getEffectiveMonthlyLimit,
+} from '../models/subscription.model';
 import { requireInternalSecret } from '../middleware/internalAuth.middleware';
 
 const router = Router();
@@ -22,14 +25,15 @@ router.get('/usage', requireInternalSecret, async (req: Request, res: Response) 
     }
 
     const sub = await SubscriptionModel.getOrCreate(userId);
+    const limit = getEffectiveMonthlyLimit(sub.reviews_limit);
 
     res.json({
       success: true,
       data: {
         plan: sub.plan,
         reviews_used: sub.reviews_used,
-        reviews_limit: sub.reviews_limit,
-        percentage: Math.round((sub.reviews_used / sub.reviews_limit) * 100),
+        reviews_limit: limit,
+        percentage: Math.min(100, Math.round((sub.reviews_used / limit) * 100)),
       },
     });
   } catch (error) {
