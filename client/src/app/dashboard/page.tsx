@@ -15,7 +15,7 @@ import { ReviewRow } from '@/components/dashboard/ReviewRow';
 import { ShimmerText } from '@/components/ui/ShimmerText';
 import { buildGreetingSummary, GreetingStats } from '@/lib/utils';
 import { FirstRunGuide } from '@/components/ui/FirstRunGuide';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { LoadingSphere } from '@/components/ui/LoadingSphere';
 import { GlowCard } from '@/components/dashboard/GlowCard';
 import { ScoreRing } from '@/components/dashboard/ScoreRing';
 import { CountUp } from '@/components/dashboard/CountUp';
@@ -127,6 +127,10 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {loading ? (
+          <LoadingSphere state="searching" label="Loading overview..." />
+        ) : (
+        <>
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-[12px] mb-8 stagger">
             {stats.map((stat, i) => (
@@ -139,9 +143,7 @@ export default function DashboardPage() {
                   <div className="flex-1">
                     <div className="flex items-baseline gap-2 mb-0.5">
                       <div className="text-2xl font-bold tabular-nums text-[#e8e8e8] min-h-[32px]">
-                        {loading ? (
-                          <Skeleton className="inline-block w-12 h-7 rounded-md" />
-                        ) : stat.value === null ? (
+                        {stat.value === null ? (
                           <span className="text-[#898989] font-medium text-xl">—</span>
                         ) : stat.id === 'week' && stat.value === 0 ? (
                           <span className="text-[#898989]">0</span>
@@ -190,11 +192,7 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-[68px] w-full rounded-2xl" />)}
-            </div>
-          ) : reviews.length === 0 ? (
+          {reviews.length === 0 ? (
             <div className="text-center py-12 px-6">
               <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center border border-[var(--color-border)] bg-white/5">
                 <FileCode size={28} className="text-[#898989]" />
@@ -251,6 +249,8 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
+        </>
+        )}
       </div>
     </>
   );

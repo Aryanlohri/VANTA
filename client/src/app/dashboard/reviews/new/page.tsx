@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileCode, FolderOpen, ChevronRight, ArrowLeft, ArrowUp, Sparkles, Bot, Cpu } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
+import { LoadingSphere } from '@/components/ui/LoadingSphere';
 import { AuraBadge, DarkPill } from '@/components/ui/VibeButtons';
 import { NewReviewButton } from '@/components/ui/NewReviewButton';
 import Link from 'next/link';
@@ -168,7 +169,9 @@ export default function NewReviewPage() {
       {step === 1 && (
         <div className="grid md:grid-cols-2 gap-3 stagger">
           {loading ? (
-            [1,2,3,4].map((i) => <div key={i} className="skeleton h-20" />)
+            <div className="col-span-2">
+              <LoadingSphere state="searching" label="Loading repositories..." />
+            </div>
           ) : repos.length === 0 ? (
             <div className="col-span-2 glass-card p-8 text-center">
               <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>

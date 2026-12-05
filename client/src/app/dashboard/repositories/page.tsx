@@ -5,7 +5,7 @@ import { GitBranch, Plus, Search, Star, Globe, Lock, Unplug, X, Check } from 'lu
 import { ThinkingOrb } from 'thinking-orbs';
 import { repoApi, reviewApi } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { LoadingSphere } from '@/components/ui/LoadingSphere';
 import { GlowCard } from '@/components/dashboard/GlowCard';
 import { ScoreRing } from '@/components/dashboard/ScoreRing';
 import { cn } from '@/lib/utils';
@@ -185,9 +185,7 @@ export default function RepositoriesPage() {
 
       {/* Connected repos */}
       {loading ? (
-        <div className="grid md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[160px] w-full rounded-[16px]" />)}
-        </div>
+        <LoadingSphere state="searching" label="Loading repositories..." />
       ) : filteredConnected.length === 0 ? (
         <div className="text-center py-16 px-6">
           <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center border border-[var(--color-border)] bg-[#050505]">
@@ -399,19 +397,7 @@ export default function RepositoriesPage() {
               {/* List */}
               <div className="flex-1 overflow-y-auto px-5 pb-5 space-y-2 hide-scrollbar min-h-[300px]">
                 {isFetchingGitHub ? (
-                  // Skeleton state
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="flex items-center justify-between p-4 rounded-xl border border-[var(--color-border)] bg-white/[0.01]">
-                      <div className="flex items-center gap-4">
-                        <Skeleton className="w-8 h-8 rounded-lg" />
-                        <div className="space-y-2">
-                          <Skeleton className="w-32 h-3" />
-                          <Skeleton className="w-24 h-2" />
-                        </div>
-                      </div>
-                      <Skeleton className="w-20 h-8 rounded-lg" />
-                    </div>
-                  ))
+                  <LoadingSphere state="connecting" size={64} label="Fetching GitHub repositories..." className="py-16" />
                 ) : filteredGithub.length === 0 ? (
                   // Empty state
                   <div className="flex flex-col items-center justify-center h-full text-center py-12">

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { authApi } from '@/lib/api';
 import { enableDemoMode } from '@/lib/demoData';
 import { MetalFx } from '@/components/ui/MetalFx';
+import { LoadingSphere } from '@/components/ui/LoadingSphere';
 import { useAuthStore } from '@/lib/auth';
 
 export default function LoginPage() {
@@ -34,6 +35,10 @@ export default function LoginPage() {
       setLoginLoading(false);
     }
   };
+
+  if (isLoading || isAuthenticated) {
+    return <LoadingSphere fullScreen state="connecting" label="Checking session..." />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-6 relative overflow-hidden"

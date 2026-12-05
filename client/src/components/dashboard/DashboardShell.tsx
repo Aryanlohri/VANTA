@@ -8,6 +8,7 @@ import { Sidebar } from './Sidebar';
 import Cookies from 'js-cookie';
 import { cn } from '@/lib/utils';
 import { PageTransition } from '@/components/ui/PageTransition';
+import { LoadingSphere } from '@/components/ui/LoadingSphere';
 
 interface DashboardShellProps {
   children: React.ReactNode;
@@ -52,20 +53,9 @@ export function DashboardShell({ children, defaultCollapsed }: DashboardShellPro
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#050505]">
-        <div
-          className="text-sm tracking-[0.3em] font-light pulse-glow px-4 py-2 rounded-lg text-[#616161]"
-          style={{ fontFamily: 'var(--font-vanta-wordmark)' }}
-        >
-          VANTA
-        </div>
-      </div>
-    );
+  if (isLoading || !isAuthenticated) {
+    return <LoadingSphere fullScreen state="connecting" label="Loading workspace..." />;
   }
-
-  if (!isAuthenticated) return null;
 
   return (
     <MotionConfig reducedMotion="user">

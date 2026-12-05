@@ -5,7 +5,7 @@ import { useDebounce } from '@/lib/useDebounce';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FileCode, Search } from 'lucide-react';
 import { reviewApi } from '@/lib/api';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { LoadingSphere } from '@/components/ui/LoadingSphere';
 import { ReviewRow } from '@/components/dashboard/ReviewRow';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { cn } from '@/lib/utils';
@@ -146,9 +146,7 @@ export default function ReviewsPage() {
 
       {/* Reviews list */}
       {loading ? (
-        <div className="space-y-[12px]">
-          {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[68px] w-full rounded-[16px]" />)}
-        </div>
+        <LoadingSphere state="searching" label="Loading reviews..." />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 px-6">
           <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center border border-[var(--color-border)] bg-[#050505]">
