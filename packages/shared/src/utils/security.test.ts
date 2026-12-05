@@ -3,6 +3,8 @@ import {
   getJwtSecret,
   getInternalServiceSecret,
   verifyInternalSecretHeader,
+  isConfiguredAdmin,
+  resolveEffectiveRole,
   isValidUuid,
   isValidRepoFullName,
   isSafeGitRef,
@@ -56,6 +58,15 @@ describe('Security Utilities', () => {
       expect(verifyInternalSecretHeader('short')).toBe(false);
       expect(verifyInternalSecretHeader(undefined)).toBe(false);
       expect(verifyInternalSecretHeader(['b'.repeat(64)])).toBe(false);
+    });
+
+    it('restricts admin role strictly to usernames in ADMIN_GITHUB_USERNAMES', () => {
+      expect(isConfiguredAdmin('Aryanlohri', '')).toBe(false);
+      expect(resolveEffectiveRole('Aryanlohri', '')).toBe('user');
+      expect(isConfiguredAdmin('aryanlohri', 'Aryanlohri')).toBe(true);
+      expect(resolveEffectiveRole('Aryanlohri', 'Aryanlohri')).toBe('admin');
+      expect(resolveEffectiveRole('otheruser', 'Aryanlohri')).toBe('user');
+      expect(resolveEffectiveRole('', 'Aryanlohri,')).toBe('user');
     });
   });
 

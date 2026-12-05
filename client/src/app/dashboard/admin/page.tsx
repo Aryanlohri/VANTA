@@ -9,17 +9,19 @@ import { useAuthStore } from '@/lib/auth';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, isLoading: authLoading } = useAuthStore();
   
   const [authMetrics, setAuthMetrics] = useState<any>(null);
   const [reviewMetrics, setReviewMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const isAllowedAdmin = !authLoading && user?.role === 'admin';
+
   useEffect(() => {
-    // Basic frontend role check (backend also protects routes)
-    if (user && user.role !== 'admin') {
-      router.push('/dashboard');
+    if (authLoading) return;
+    if (!user || user.role !== 'admin') {
+      router.replace('/dashboard');
       return;
     }
 
@@ -40,8 +42,12 @@ export default function AdminDashboardPage() {
       }
     }
 
-    if (user) loadMetrics();
-  }, [user, router]);
+    loadMetrics();
+  }, [authLoading, user, router]);
+
+  if (!isAllowedAdmin) {
+    return null;
+  }
 
   if (loading) {
     return (

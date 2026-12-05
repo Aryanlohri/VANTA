@@ -1,9 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import { AppError, ERROR_CODES, isValidUuid } from '@aicr/shared';
+import { AppError, ERROR_CODES, isValidUuid, isConfiguredAdmin } from '@aicr/shared';
 import { UserModel } from '../models/user.model';
 
 /**
- * Enforce admin privileges against the database record for the verified JWT user.
+ * Enforce admin privileges strictly against both database user record and ADMIN_GITHUB_USERNAMES.
  * Never trusts client-supplied `x-user-role` headers directly.
  */
 export async function isAdmin(req: Request, _res: Response, next: NextFunction) {
@@ -14,7 +14,7 @@ export async function isAdmin(req: Request, _res: Response, next: NextFunction) 
     }
 
     const user = await UserModel.findById(userId);
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role !== 'admin' || !isConfiguredAdmin(user.username)) {
       return next(new AppError('Forbidden: Admin access required', 403, ERROR_CODES.UNAUTHORIZED));
     }
 

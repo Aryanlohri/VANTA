@@ -3,6 +3,7 @@
 // ============================================
 
 import { getDb } from '../config/database';
+import { resolveEffectiveRole } from '@aicr/shared';
 import type { User, UserPublic } from '@aicr/shared';
 
 const TABLE = 'auth.users';
@@ -48,8 +49,8 @@ export const UserModel = {
   }): Promise<User> {
     const existing = await UserModel.findByGitHubId(data.github_id);
 
-      const adminUsernames = (process.env.ADMIN_GITHUB_USERNAMES || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-      const role = adminUsernames.includes(data.username.toLowerCase()) ? 'admin' : 'user';
+      const role = resolveEffectiveRole(data.username);
+      // role derived strictly from ADMIN_GITHUB_USERNAMES
 
       if (existing) {
         // Update existing user
@@ -107,7 +108,7 @@ export const UserModel = {
       username: user.username,
       email: user.email,
       avatar_url: user.avatar_url,
-      role: user.role,
+      role: resolveEffectiveRole(user.username),
       created_at: user.created_at,
     };
   },

@@ -71,6 +71,41 @@ export function verifyInternalSecretHeader(provided: string | string[] | undefin
 }
 
 /**
+ * Return lowercase GitHub usernames configured via ADMIN_GITHUB_USERNAMES.
+ * Fails closed (empty list) when unset so nobody has admin access by default.
+ */
+export function getConfiguredAdminUsernames(
+  rawList = process.env.ADMIN_GITHUB_USERNAMES || ''
+): string[] {
+  return rawList
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * Returns true strictly when the GitHub username is explicitly listed in ADMIN_GITHUB_USERNAMES.
+ */
+export function isConfiguredAdmin(
+  username: unknown,
+  rawList = process.env.ADMIN_GITHUB_USERNAMES || ''
+): boolean {
+  if (typeof username !== 'string' || !username.trim()) return false;
+  const allowed = getConfiguredAdminUsernames(rawList);
+  return allowed.includes(username.trim().toLowerCase());
+}
+
+/**
+ * Resolve effective user role against ADMIN_GITHUB_USERNAMES (single source of truth).
+ */
+export function resolveEffectiveRole(
+  username: unknown,
+  rawList = process.env.ADMIN_GITHUB_USERNAMES || ''
+): 'admin' | 'user' {
+  return isConfiguredAdmin(username, rawList) ? 'admin' : 'user';
+}
+
+/**
  * Validate strict UUID format (v1-v5 hex hyphenated format).
  */
 export function isValidUuid(value: unknown): value is string {

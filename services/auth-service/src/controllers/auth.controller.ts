@@ -4,7 +4,13 @@
 
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { createLogger, AppError, ERROR_CODES, sanitizeUserSettings } from '@aicr/shared';
+import {
+  createLogger,
+  AppError,
+  ERROR_CODES,
+  sanitizeUserSettings,
+  resolveEffectiveRole,
+} from '@aicr/shared';
 import { GitHubService } from '../services/github.service';
 import { TokenService } from '../services/token.service';
 import { UserModel } from '../models/user.model';
@@ -219,7 +225,7 @@ export const AuthController = {
         data: {
           userId: user.id,
           username: user.username,
-          role: user.role,
+          role: user.role === 'admin' && resolveEffectiveRole(user.username) === 'admin' ? 'admin' : 'user',
         },
       });
     } catch (error) {
