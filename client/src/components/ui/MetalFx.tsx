@@ -56,29 +56,48 @@ export const MetalFx = forwardRef<HTMLDivElement, ComponentProps<typeof BaseMeta
 
 MetalFx.displayName = 'MetalFx';
 
-export function MetalBadge(props: ComponentProps<typeof BaseMetalBadge>) {
+export function MetalBadge({
+  children = 'New',
+  scale = 1,
+  theme = 'dark',
+  strength = 0.85,
+  glow = 0.35,
+  textColor = '#18181b',
+}: ComponentProps<typeof BaseMetalBadge>) {
   const mounted = useIsMounted();
+  const fontSize = Math.max(10, Math.round(11 * scale));
+  const pill = (
+    <span
+      className="inline-flex items-center justify-center rounded-full whitespace-nowrap font-semibold tracking-[0.08em] uppercase select-none border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.45)]"
+      style={{
+        padding: `${Math.max(4, Math.round(5 * scale))}px ${Math.max(10, Math.round(13 * scale))}px`,
+        fontSize: `${fontSize}px`,
+        lineHeight: 1.1,
+        color: textColor,
+        background: 'linear-gradient(180deg, #fafafa 0%, #dfe2e8 58%, #c2c6d0 100%)',
+      }}
+    >
+      {children}
+    </span>
+  );
 
   if (!mounted) {
-    const scale = props.scale ?? 1;
-    const textColor = props.textColor || '#1e1e24';
-    return (
-      <span
-        className="inline-flex items-center justify-center font-semibold tracking-tight bg-white border border-white/40 shadow-sm transition-all"
-        style={{
-          width: 45 * scale,
-          height: 25 * scale,
-          borderRadius: 12.222 * scale,
-          fontSize: `${11 * scale}px`,
-          color: textColor,
-        }}
-      >
-        {props.children || 'New'}
-      </span>
-    );
+    return pill;
   }
 
-  return <BaseMetalBadge {...props} />;
+  return (
+    <BaseMetalFx
+      preset="silver"
+      theme={theme}
+      variant="button"
+      strength={strength}
+      glowGain={glow}
+      innerShadow
+      normalizeHostStyles={false}
+    >
+      {pill}
+    </BaseMetalFx>
+  );
 }
 
 export function MetalText(props: ComponentProps<typeof BaseMetalText>) {
