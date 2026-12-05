@@ -22,6 +22,8 @@ const requiredFiles = [
   'package.json',
   'package-lock.json',
   'docker-compose.yml',
+  'Dockerfile.railway',
+  'scripts/start-all-services.mjs',
   '.env.example',
   'packages/shared/package.json',
   'client/package.json',
