@@ -3,12 +3,28 @@
 import { create } from 'zustand';
 import { authApi } from './api';
 
+interface UserSettings {
+  reviewMode?: 'standard' | 'security' | 'performance' | 'style';
+  defaultMode?: 'standard' | 'security' | 'performance' | 'style';
+  customInstructions?: string;
+  ignoredPaths?: string;
+  autoCommitReview?: boolean;
+  autoReviewPRs?: boolean;
+  autoPostPrComments?: boolean;
+  respectIgnorePaths?: boolean;
+  emailNotifications?: boolean;
+  compactView?: boolean;
+  showLineNumbers?: boolean;
+  theme?: 'dark' | 'light' | 'system';
+}
+
 interface User {
   id: string;
   username: string;
   email: string | null;
   avatar_url: string;
   role?: 'admin' | 'user';
+  settings?: UserSettings;
   created_at: string;
 }
 
