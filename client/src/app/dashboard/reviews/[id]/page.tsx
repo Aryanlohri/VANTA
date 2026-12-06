@@ -5,14 +5,18 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import type { OnMount } from '@monaco-editor/react';
 import {
   ArrowLeft, FileCode, Shield, Bug, Zap, Palette, CheckCircle,
   AlertTriangle, Info, ChevronDown, ChevronRight, Lightbulb, GitPullRequest,
-  Copy, Check, Download
+  Copy, Check, Download, RotateCcw, type LucideIcon
 } from 'lucide-react';
 import { ThinkingOrb } from 'thinking-orbs';
-import { MetalFx, MetalBadge, useMetalBend } from '@/components/ui/MetalFx';
+import { MetalFx, useMetalBend } from '@/components/ui/MetalFx';
 import { AuraBadge, DarkPill, MetalCircleButton } from '@/components/ui/VibeButtons';
+import { GlowCard } from '@/components/dashboard/GlowCard';
+import { ReviewAuditStage, type CompletedFileProgress } from '@/components/reviews/ReviewAuditStage';
+import { NewReviewButton } from '@/components/ui/NewReviewButton';
 import { VantaNotFound } from '@/components/ui/VantaNotFound';
 import { reviewApi } from '@/lib/api';
 import { useSocket } from '@/lib/socket';
@@ -21,7 +25,44 @@ import { timeAgo } from '@/lib/timeAgo';
 // Dynamic import Monaco to avoid SSR issues
 const Editor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
 
-const TYPE_CONFIG: Record<string, { icon: any; color: string; label: string }> = {
+interface ReviewComment {
+  id: string;
+  line_number: number;
+  type: string;
+  severity: string;
+  message: string;
+  suggestion?: string | null;
+  improved_code?: string | null;
+}
+
+interface ReviewFile {
+  id: string;
+  file_path: string;
+  language?: string | null;
+  content: string;
+  comments?: ReviewComment[];
+}
+
+interface ReviewDetail {
+  id: string;
+  title: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed' | string;
+  mode?: string | null;
+  created_at: string;
+  overall_score: number | null;
+  summary?: string | null;
+  positives?: string[];
+  pull_request_number?: number | null;
+  files?: ReviewFile[];
+}
+
+interface FileCompletePayload {
+  fileId?: string;
+  issueCount?: number;
+  score?: number;
+}
+
+const TYPE_CONFIG: Record<string, { icon: LucideIcon; color: string; label: string }> = {
   bug: { icon: Bug, color: '#ef4444', label: 'Bug' },
   security: { icon: Shield, color: '#f97316', label: 'Security' },
   performance: { icon: Zap, color: '#eab308', label: 'Performance' },
@@ -29,7 +70,7 @@ const TYPE_CONFIG: Record<string, { icon: any; color: string; label: string }> =
   best_practice: { icon: CheckCircle, color: '#22c55e', label: 'Best Practice' },
 };
 
-const SEVERITY_CONFIG: Record<string, { color: string; icon: any }> = {
+const SEVERITY_CONFIG: Record<string, { color: string; icon: LucideIcon }> = {
   critical: { color: '#ef4444', icon: AlertTriangle },
   major: { color: '#f59e0b', icon: AlertTriangle },
   minor: { color: '#3b82f6', icon: Info },
@@ -41,7 +82,7 @@ export default function ReviewDetailPage() {
   useMetalBend(backRef);
   const params = useParams();
   const reviewId = params.id as string;
-  const [review, setReview] = useState<any>(null);
+  const [review, setReview] = useState<ReviewDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeFile, setActiveFile] = useState(0);
   const [filterType, setFilterType] = useState<string | null>(null);
@@ -51,34 +92,74 @@ export default function ReviewDetailPage() {
 
   const { onEvent } = useSocket(reviewId);
   const [streamedRawText, setStreamedRawText] = useState('');
+  const [completedFileMap, setCompletedFileMap] = useState<Record<string, CompletedFileProgress>>({});
+  const [retrying, setRetrying] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Load review data
-  const loadReview = useCallback(async () => {
+  const refreshReview = useCallback(async () => {
     try {
       const res = await reviewApi.getById(reviewId);
-      setReview(res.data.data);
+      setReview(res.data.data as ReviewDetail);
     } catch (error) {
       console.error('Failed to load review:', error);
     }
-    setLoading(false);
   }, [reviewId]);
 
   useEffect(() => {
-    loadReview();
-  }, [loadReview]);
+    let active = true;
+    (async () => {
+      try {
+        const res = await reviewApi.getById(reviewId);
+        if (active) {
+          setReview(res.data.data as ReviewDetail);
+        }
+      } catch (error) {
+        console.error('Failed to load review:', error);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [reviewId]);
 
   // Listen for real-time updates
   useEffect(() => {
-    const unsub1 = onEvent('review:completed', () => loadReview());
-    const unsub2 = onEvent('review:file-complete', () => loadReview());
-    const unsub3 = onEvent('review:failed', () => loadReview());
+    const unsub1 = onEvent('review:completed', () => refreshReview());
+    const unsub2 = onEvent('review:file-complete', (payload: FileCompletePayload) => {
+      if (payload?.fileId) {
+        const fileId = payload.fileId;
+        setCompletedFileMap((prev) => ({
+          ...prev,
+          [fileId]: {
+            issueCount: typeof payload.issueCount === 'number' ? payload.issueCount : 0,
+            score: typeof payload.score === 'number' ? payload.score : undefined,
+          },
+        }));
+      }
+      refreshReview();
+    });
+    const unsub3 = onEvent('review:failed', () => refreshReview());
     return () => { unsub1(); unsub2(); unsub3(); };
-  }, [onEvent, loadReview]);
+  }, [onEvent, refreshReview]);
 
-  // Listen to SSE Stream if processing (uses Authorization header instead of URL query token)
+  const reviewStatus = review?.status;
+
+  // Lightweight polling safety net while review is active
   useEffect(() => {
-    if (!review || review.status !== 'processing') return;
+    if (reviewStatus !== 'processing' && reviewStatus !== 'pending') return;
+    const poll = setInterval(() => {
+      refreshReview();
+    }, 4000);
+    return () => clearInterval(poll);
+  }, [reviewStatus, refreshReview]);
+
+  // Listen to SSE Stream if processing (handles both JSON { text } frames and raw chunk strings)
+  useEffect(() => {
+    if (reviewStatus !== 'processing') return;
 
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
     const token = localStorage.getItem('aicr_token');
@@ -107,17 +188,22 @@ export default function ReviewDetailPage() {
           buffer = frames.pop() ?? '';
 
           for (const frame of frames) {
-            const dataLine = frame
+            const rawPayload = frame
               .split('\n')
-              .find((line) => line.startsWith('data: '));
-            if (!dataLine) continue;
+              .map((line) => (line.startsWith('data: ') ? line.slice(6) : line))
+              .join('\n');
+            if (!rawPayload) continue;
+
             try {
-              const data = JSON.parse(dataLine.slice(6));
-              if (data.text) {
-                setStreamedRawText((prev) => prev + data.text);
+              const parsed = JSON.parse(rawPayload);
+              if (parsed && typeof parsed === 'object' && typeof parsed.text === 'string') {
+                setStreamedRawText((prev) => prev + parsed.text);
+              } else {
+                setStreamedRawText((prev) => prev + rawPayload);
               }
-            } catch (err) {
-              console.error('SSE Error parsing data:', err);
+            } catch {
+              // Gemini streams partial JSON text chunks directly via Redis pub/sub
+              setStreamedRawText((prev) => prev + rawPayload);
             }
           }
         }
@@ -131,7 +217,25 @@ export default function ReviewDetailPage() {
     return () => {
       controller.abort();
     };
-  }, [review?.status, reviewId]);
+  }, [reviewStatus, reviewId]);
+
+  const handleRetryReview = async () => {
+    if (!review || retrying) return;
+    setRetrying(true);
+    try {
+      await reviewApi.retryReview(review.id);
+      setStreamedRawText('');
+      setCompletedFileMap({});
+      toast.notify('Review re-queued for analysis');
+      await refreshReview();
+    } catch (error: unknown) {
+      const apiErr = error as { response?: { data?: { error?: { message?: string } } } };
+      const msg = apiErr?.response?.data?.error?.message || 'Failed to retry review.';
+      toast.notify(msg);
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   const handlePostToGithub = async () => {
     if (!review || !review.pull_request_number) return;
@@ -165,12 +269,12 @@ export default function ReviewDetailPage() {
     md += `**Date:** ${new Date(review.created_at).toLocaleString()}  \n`;
     md += `**Files:** ${allFiles.length}  \n\n`;
     if (review.summary) md += `## Summary\n\n${review.summary}\n\n`;
-    if (review.positives?.length > 0) {
+    if (review.positives && review.positives.length > 0) {
       md += `## Positives\n\n${review.positives.map((p: string) => `- ${p}`).join('\n')}\n\n`;
     }
-    allFiles.forEach((file: any) => {
+    allFiles.forEach((file: ReviewFile) => {
       md += `---\n\n## ${file.file_path}\n\n`;
-      (file.comments || []).forEach((c: any) => {
+      (file.comments || []).forEach((c: ReviewComment) => {
         md += `### [${c.severity.toUpperCase()}] ${c.type} — Line ${c.line_number}\n\n`;
         md += `${c.message}\n\n`;
         if (c.suggestion) md += `> **Suggestion:** ${c.suggestion}\n\n`;
@@ -201,24 +305,24 @@ export default function ReviewDetailPage() {
 
   const currentFile = review.files?.[activeFile];
   const comments = currentFile?.comments || [];
-  const filteredComments = filterType ? comments.filter((c: any) => c.type === filterType) : comments;
+  const filteredComments = filterType ? comments.filter((c) => c.type === filterType) : comments;
 
   // Score gauge
   const score = review.overall_score || 0;
   const scoreColor = score >= 80 ? '#22c55e' : score >= 60 ? '#f59e0b' : '#ef4444';
 
   // Comment counts by type
-  const allComments = review.files?.flatMap((f: any) => f.comments || []) || [];
-  const typeCounts = allComments.reduce((acc: any, c: any) => {
+  const allComments = review.files?.flatMap((f) => f.comments || []) || [];
+  const typeCounts = allComments.reduce<Record<string, number>>((acc, c) => {
     acc[c.type] = (acc[c.type] || 0) + 1;
     return acc;
   }, {});
 
   // Monaco decorations for highlighted lines
-  function handleEditorDidMount(editor: any, monaco: any) {
+  const handleEditorDidMount: OnMount = (editor, monaco) => {
     if (!currentFile?.comments) return;
 
-    const decorations = currentFile.comments.map((comment: any) => {
+    const decorations = currentFile.comments.map((comment) => {
       const severity = SEVERITY_CONFIG[comment.severity] || SEVERITY_CONFIG.info;
       return {
         range: new monaco.Range(comment.line_number, 1, comment.line_number, 1),
@@ -235,11 +339,14 @@ export default function ReviewDetailPage() {
     });
 
     editor.deltaDecorations([], decorations);
-  }
+  };
+
+  const isReviewInProgress = review.status === 'processing' || review.status === 'pending';
+  const isReviewFailed = review.status === 'failed';
 
   return (
     <div>
-      <div className="flex items-center gap-3 mb-4">
+      <div className="flex items-center gap-3 mb-5">
         <Link href="/dashboard/reviews" aria-label="Back to Reviews">
           <MetalCircleButton
             size={34}
@@ -250,86 +357,95 @@ export default function ReviewDetailPage() {
         <span className="text-xs text-[#898989] font-medium tracking-wide">Back to Reviews</span>
       </div>
 
-      {/* Header */}
-      <div className="flex items-start justify-between mb-6">
-        <div>
-          <h1 className="metal-h1 text-xl">{review.title}</h1>
+      {/* Minimal Header */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6 pb-5 border-b border-white/[0.06]">
+        <div className="min-w-0">
+          <h1 className="metal-h1 text-xl sm:text-2xl truncate">{review.title}</h1>
 
-      <div className="flex items-center gap-2 mt-2">
-        <DarkPill
-          chevron={false}
-          onClick={() => {
-            navigator.clipboard.writeText(window.location.href);
-            toast.notify("Link copied to clipboard", { label: "Dismiss", onClick: () => {} });
-          }}
-          label="Copy Link"
-          className="print:hidden"
-        />
-        <DarkPill
-          chevron={false}
-          onClick={() => window.print()}
-          label="Export PDF"
-          className="print:hidden"
-        />
-      </div>
-  
-          <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>
-            {timeAgo(review.created_at)} · {review.files?.length || 0} files
+          <p className="text-xs mt-1.5" style={{ color: 'var(--color-text-muted)' }}>
+            {timeAgo(review.created_at)} · {review.files?.length || 0} {(review.files?.length || 0) === 1 ? 'file' : 'files'}
           </p>
+
+          {review.status === 'completed' && (
+            <div className="flex items-center gap-2 mt-3">
+              <DarkPill
+                chevron={false}
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast.notify('Link copied to clipboard', { label: 'Dismiss', onClick: () => {} });
+                }}
+                label="Copy Link"
+                className="print:hidden"
+              />
+              <DarkPill
+                chevron={false}
+                onClick={() => window.print()}
+                label="Export PDF"
+                className="print:hidden"
+              />
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {/* Download Report */}
           {review.status === 'completed' && (
-            <button onClick={handleExportMarkdown}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl transition-all"
-              style={{ background: 'var(--color-bg-hover)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}>
-              <Download size={16} />
-              <span className="text-sm font-medium">Download Report</span>
+            <button
+              onClick={handleExportMarkdown}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all text-xs sm:text-sm font-medium"
+              style={{ background: 'var(--color-bg-hover)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}
+            >
+              <Download size={15} />
+              <span>Download Report</span>
             </button>
           )}
 
           {/* Post to GitHub button for PRs */}
           {review.status === 'completed' && review.pull_request_number && (
             <MetalFx preset="chromatic" theme="dark" strength={1} innerShadow>
-            <button
-              onClick={handlePostToGithub}
-              disabled={postingToGithub || postedToGithub}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl transition-all"
-              style={{ 
-                background: postedToGithub ? 'rgba(34,197,94,0.1)' : 'var(--color-bg-hover)', 
-                color: postedToGithub ? '#22c55e' : 'var(--color-text-primary)',
-                border: `1px solid ${postedToGithub ? 'rgba(34,197,94,0.2)' : 'var(--color-border)'}`,
-                opacity: (postingToGithub || postedToGithub) ? 0.7 : 1,
-                cursor: (postingToGithub || postedToGithub) ? 'default' : 'pointer'
-              }}
-            >
-              {postingToGithub ? (
-                <ThinkingOrb state="connecting" size={20} theme="dark" />
-              ) : postedToGithub ? (
-                <CheckCircle size={16} />
-              ) : (
-                <GitPullRequest size={16} />
-              )}
-              <span className="text-sm font-medium">
-                {postingToGithub ? 'Posting...' : postedToGithub ? 'Posted to PR' : 'Post to GitHub'}
-              </span>
-            </button>
-          </MetalFx>
+              <button
+                onClick={handlePostToGithub}
+                disabled={postingToGithub || postedToGithub}
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all text-xs sm:text-sm font-medium"
+                style={{
+                  background: postedToGithub ? 'rgba(34,197,94,0.1)' : 'var(--color-bg-hover)',
+                  color: postedToGithub ? '#22c55e' : 'var(--color-text-primary)',
+                  border: `1px solid ${postedToGithub ? 'rgba(34,197,94,0.2)' : 'var(--color-border)'}`,
+                  opacity: (postingToGithub || postedToGithub) ? 0.7 : 1,
+                  cursor: (postingToGithub || postedToGithub) ? 'default' : 'pointer',
+                }}
+              >
+                {postingToGithub ? (
+                  <ThinkingOrb state="connecting" size={20} theme="dark" />
+                ) : postedToGithub ? (
+                  <CheckCircle size={15} />
+                ) : (
+                  <GitPullRequest size={15} />
+                )}
+                <span>
+                  {postingToGithub ? 'Posting...' : postedToGithub ? 'Posted to PR' : 'Post to GitHub'}
+                </span>
+              </button>
+            </MetalFx>
           )}
 
-          {/* Status badge */}
-          {review.status === 'processing' ? (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl"
-              style={{ background: 'rgba(59,130,246,0.1)', border: '1px solid rgba(59,130,246,0.2)' }}>
+          {/* Status pill */}
+          {isReviewInProgress ? (
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.03] text-[#e4e4e7]">
               <ThinkingOrb state="solving" size={20} theme="dark" />
-              <span className="text-xs font-medium" style={{ color: '#3b82f6' }}>AI is reviewing...</span>
+              <span className="text-[11px] uppercase tracking-[0.16em] font-medium">
+                {review.status === 'pending' ? 'Queued' : 'Auditing'}
+              </span>
+            </div>
+          ) : isReviewFailed ? (
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-red-500/25 bg-red-500/10 text-red-300">
+              <AlertTriangle size={13} />
+              <span className="text-[11px] uppercase tracking-[0.16em] font-medium">Interrupted</span>
             </div>
           ) : review.status === 'completed' ? (
-            <div className="flex items-center gap-2 px-4 py-2 rounded-xl"
-              style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)' }}>
-              <CheckCircle size={14} style={{ color: '#22c55e' }} />
-              <span className="text-xs font-medium" style={{ color: '#22c55e' }}>Review Complete</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/15 bg-white/[0.04] text-[#e4e4e7]">
+              <CheckCircle size={13} className="text-emerald-400" />
+              <span className="text-[11px] uppercase tracking-[0.16em] font-medium">Complete</span>
             </div>
           ) : null}
 
@@ -342,22 +458,54 @@ export default function ReviewDetailPage() {
         </div>
       </div>
 
-      {/* Live Stream Terminal */}
-      {review.status === 'processing' && (
-        <div className="mb-6">
-          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2" style={{ color: 'var(--color-text-secondary)' }}>
-            <ThinkingOrb state="weaving" size={20} theme="dark" /> Live AI Analysis Stream
-          </h3>
-          <pre className="p-4 rounded-xl text-xs shadow-inner h-[280px] overflow-y-auto whitespace-pre-wrap flex flex-col-reverse"
-            style={{ background: '#0a0a0a', color: '#4ade80', border: '1px solid #1f2937', fontFamily: 'var(--font-mono)' }}>
-            <div>
-              {streamedRawText || 'Connecting to AI stream...'}
-              <span className="animate-pulse">_</span>
+      {/* Focused Live Audit View (hides premature score, raw green terminal, and empty editor/issues) */}
+      {isReviewInProgress && (
+        <ReviewAuditStage
+          reviewTitle={review.title}
+          mode={review.mode}
+          status={review.status}
+          createdAt={review.created_at}
+          files={review.files || []}
+          completedFileMap={completedFileMap}
+          streamedText={streamedRawText}
+        />
+      )}
+
+      {/* Clean Failed State with One-Click Retry */}
+      {isReviewFailed && (
+        <div className="flex items-center justify-center py-12 px-2 animate-fade-in-up">
+          <GlowCard className="w-full max-w-lg p-7 sm:p-8 text-center bg-[#08080b]/95 border border-[var(--color-border)]">
+            <div className="flex justify-center mb-4">
+              <ThinkingOrb state="searching" size={64} theme="dark" />
             </div>
-          </pre>
+            <h2 className="metal-h1 text-lg mb-2">Audit Interrupted</h2>
+            <p className="text-xs sm:text-sm text-[#898989] max-w-md mx-auto mb-6 leading-relaxed">
+              The analysis pipeline encountered an interruption before finishing all files. Re-run the audit cleanly with one click.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <NewReviewButton
+                label={retrying ? 'Re-queuing...' : 'Retry Audit'}
+                icon={<RotateCcw size={14} className={retrying ? 'animate-spin' : ''} />}
+                onClick={handleRetryReview}
+                disabled={retrying}
+                size="large"
+                animated
+              />
+              <Link
+                href="/dashboard/reviews"
+                className="btn-metal inline-flex items-center gap-2 px-5 h-10 rounded-full text-xs uppercase tracking-[0.14em] font-medium"
+              >
+                <ArrowLeft size={14} />
+                All Reviews
+              </Link>
+            </div>
+          </GlowCard>
         </div>
       )}
 
+      {/* Completed Workspace */}
+      {!isReviewInProgress && !isReviewFailed && (
+        <div className="animate-fade-in-up">
       {/* Score + Summary Row */}
       {review.overall_score !== null && (
         <div className="grid lg:grid-cols-4 gap-4 mb-6">
@@ -403,7 +551,7 @@ export default function ReviewDetailPage() {
             </div>
 
             {/* Positives */}
-            {review.positives?.length > 0 && (
+            {review.positives && review.positives.length > 0 && (
               <div className="space-y-2 mt-2 bg-green-950/10 p-4 rounded-xl border border-green-900/30">
                 {review.positives.map((p: string, i: number) => (
                   <div key={i} className="flex items-start gap-2 text-sm font-medium" style={{ color: '#4ade80' }}>
@@ -422,7 +570,7 @@ export default function ReviewDetailPage() {
         <div className="lg:col-span-2 glass-card overflow-hidden">
           {/* File tabs */}
           <div className="flex overflow-x-auto" style={{ borderBottom: '1px solid var(--color-border)' }}>
-            {review.files?.map((file: any, idx: number) => (
+            {review.files?.map((file, idx) => (
               <button key={file.id} onClick={() => setActiveFile(idx)}
                 className="px-5 py-3 text-sm font-medium whitespace-nowrap transition-all shrink-0"
                 style={{
@@ -432,7 +580,7 @@ export default function ReviewDetailPage() {
                 }}>
                 <FileCode size={16} className="inline mr-2 -mt-0.5" />
                 {file.file_path.split('/').pop()}
-                {file.comments?.length > 0 && (
+                {file.comments && file.comments.length > 0 && (
                   <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-bold"
                     style={{ background: '#ef444420', color: '#ef4444' }}>
                     {file.comments.length}
@@ -487,7 +635,7 @@ export default function ReviewDetailPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {filteredComments.map((comment: any) => {
+              {filteredComments.map((comment) => {
                 const typeConfig = TYPE_CONFIG[comment.type] || TYPE_CONFIG.bug;
                 const severityConfig = SEVERITY_CONFIG[comment.severity] || SEVERITY_CONFIG.info;
                 const isExpanded = expandedComment === comment.id;
@@ -533,7 +681,7 @@ export default function ReviewDetailPage() {
                         {comment.improved_code && (
                           <div className="relative mt-2">
                             <button
-                              onClick={() => handleCopyCode(comment.improved_code, comment.id)}
+                              onClick={() => handleCopyCode(comment.improved_code ?? '', comment.id)}
                               className="absolute top-2 right-2 p-1.5 rounded-md transition-all z-10"
                               style={{ background: 'rgba(255,255,255,0.08)', color: copiedId === comment.id ? '#4ade80' : '#9ca3af' }}
                               title={copiedId === comment.id ? 'Copied!' : 'Copy code'}>
@@ -554,6 +702,8 @@ export default function ReviewDetailPage() {
           )}
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 }
