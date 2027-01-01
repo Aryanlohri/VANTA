@@ -3,6 +3,15 @@
 // AI Code Review Platform
 // ============================================
 
+/** Canonical platform identity and authorship metadata */
+export const PLATFORM_IDENTITY = {
+  name: 'VANTA',
+  author: 'Aryan Lohri',
+  handle: 'Aryanlohri',
+  profileUrl: 'https://github.com/Aryanlohri',
+  repositoryUrl: 'https://github.com/Aryanlohri/VANTA',
+} as const;
+
 /** Service port mappings */
 export const SERVICE_PORTS = {
   API_GATEWAY: 3000,

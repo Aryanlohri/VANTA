@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "AI-Powered Code Review Platform",
+  "author": "Aryan Lohri <https://github.com/Aryanlohri>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Aryanlohri/VANTA.git"
+  },
   "workspaces": [
     "packages/*",
     "services/*",

@@ -17,6 +17,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import {
   createLogger,
+  PLATFORM_IDENTITY,
   SERVICE_PORTS,
   resolvePort,
   getAllowedOrigins,
@@ -70,11 +71,12 @@ app.use((req, res, next) => {
   }
 });
 
-// Request correlation ID
-app.use((req, _res, next) => {
+// Request correlation ID & platform attribution header
+app.use((req, res, next) => {
   const correlationId = req.headers['x-correlation-id'] || 
     `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   req.headers['x-correlation-id'] = correlationId as string;
+  res.setHeader('X-Vanta-Author', PLATFORM_IDENTITY.author);
   next();
 });
 
@@ -93,6 +95,9 @@ app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
     service: 'api-gateway',
+    platform: PLATFORM_IDENTITY.name,
+    author: PLATFORM_IDENTITY.author,
+    repository: PLATFORM_IDENTITY.repositoryUrl,
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
   });
@@ -116,7 +121,8 @@ app.use((_req, res) => {
     success: false,
     error: {
       code: 'NOT_FOUND',
-      message: 'Endpoint not found in VANTA API Gateway',
+      message: `Endpoint not found in ${PLATFORM_IDENTITY.name} API Gateway`,
+      author: PLATFORM_IDENTITY.author,
     },
   });
 });

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/auth';
 import { cn } from '@/lib/utils';
-import Cookies from 'js-cookie';
 import { NewReviewButton } from '@/components/ui/NewReviewButton';
 
 const NAV_ITEMS = [
@@ -30,10 +29,13 @@ interface SidebarProps {
 }
 
 import { VantaLogo } from '@/components/ui/VantaLogo';
+import { VANTA_BRAND } from '@/lib/brand';
 
 export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }: SidebarProps) {
   const pathname = usePathname();
   const { user, logout } = useAuthStore();
+  const profileUser = user as (typeof user & { display_name?: string; first_name?: string }) | null;
+  const userDisplayName = profileUser?.display_name || profileUser?.first_name || profileUser?.username;
   const [popoverOpen, setPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -250,7 +252,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
               }}
               className="flex-1 min-w-0 flex flex-col whitespace-nowrap absolute left-10 text-left"
             >
-              <p className="text-[13px] font-medium truncate text-[#e8e8e8]">{(user as any)?.display_name || (user as any)?.first_name || user?.username}</p>
+              <p className="text-[13px] font-medium truncate text-[#e8e8e8]">{userDisplayName}</p>
               <p className="text-[11px] truncate text-[#616161]">{user?.email || 'No email'}</p>
             </m.div>
           </button>
@@ -269,7 +271,7 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
                 )}
               >
                 <div className="px-3 py-2 border-b border-[var(--color-border)] mb-1">
-                  <p className="text-xs font-medium text-[#e8e8e8] truncate">{(user as any)?.display_name || (user as any)?.first_name || user?.username}</p>
+                  <p className="text-xs font-medium text-[#e8e8e8] truncate">{userDisplayName}</p>
                   <p className="text-[10px] text-[#616161] truncate">{user?.email}</p>
                 </div>
                 <Link
@@ -285,9 +287,34 @@ export function Sidebar({ collapsed, setCollapsed, isMobileOpen, setMobileOpen }
                 >
                   <LogOut size={14} /> Sign Out
                 </button>
+                <div className="px-3 py-1.5 mt-1 border-t border-white/[0.04] text-[10px] text-[#52525b] flex items-center justify-between">
+                  <span>{VANTA_BRAND.name}</span>
+                  <a
+                    href={VANTA_BRAND.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#a1a1aa] transition-colors"
+                  >
+                    by {VANTA_BRAND.author}
+                  </a>
+                </div>
               </m.div>
             )}
           </AnimatePresence>
+
+          {isExpanded && (
+            <div className="mt-2 px-1 flex items-center justify-between text-[9px] uppercase tracking-[0.18em] text-[#52525b]">
+              <span>{VANTA_BRAND.name}</span>
+              <a
+                href={VANTA_BRAND.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#a1a1aa] transition-colors"
+              >
+                {VANTA_BRAND.author}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </m.aside>

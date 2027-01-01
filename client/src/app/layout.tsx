@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
+import { VANTA_BRAND } from "@/lib/brand";
 import "./globals.css";
 
 const manrope = localFont({
@@ -28,9 +29,12 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "VANTA — AI Code Intelligence",
+  title: `${VANTA_BRAND.name} — AI Code Intelligence`,
   description: "AI-powered code review platform. Get instant line-by-line feedback, detect bugs, security vulnerabilities, and performance issues. Built for developers who ship.",
-  keywords: ["code review", "AI", "code quality", "developer tools", "GitHub", "VANTA"],
+  keywords: ["code review", "AI", "code quality", "developer tools", "GitHub", VANTA_BRAND.name, VANTA_BRAND.author],
+  authors: [{ name: VANTA_BRAND.author, url: VANTA_BRAND.profileUrl }],
+  creator: VANTA_BRAND.author,
+  publisher: VANTA_BRAND.author,
 };
 
 import QueryProvider from '@/lib/QueryProvider';

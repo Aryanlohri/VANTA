@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { VANTA_BRAND } from '@/lib/brand';
 
 interface VantaMarkProps {
   size?: number;
@@ -71,8 +72,10 @@ export function VantaMark({ size = 28, className = '' }: VantaMarkProps) {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      data-crafted-by={VANTA_BRAND.author}
       aria-hidden="true"
     >
+      <title>{`${VANTA_BRAND.name} — Crafted by ${VANTA_BRAND.author}`}</title>
       <defs>
         <linearGradient
           id={gradientId}

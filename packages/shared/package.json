@@ -2,6 +2,7 @@
   "name": "@aicr/shared",
   "version": "1.0.0",
   "private": true,
+  "author": "Aryan Lohri <https://github.com/Aryanlohri>",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {

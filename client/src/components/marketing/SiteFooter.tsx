@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { VANTA_BRAND } from '@/lib/brand';
 
 export const FOOTER_COLUMNS = [
   {
@@ -99,24 +100,32 @@ export function SiteFooter() {
           <span
             className="text-[10px]"
             style={{
-              color: '#2E2E2E',
+              color: '#525252',
               fontFamily: 'var(--font-sans)',
               fontWeight: 300,
               letterSpacing: '0.06em',
             }}
           >
-            © {new Date().getFullYear()} VANTA. All rights reserved.
+            © {new Date().getFullYear()} {VANTA_BRAND.name}. All rights reserved.
           </span>
           <span
             className="text-[10px]"
             style={{
-              color: '#2E2E2E',
+              color: '#525252',
               fontFamily: 'var(--font-sans)',
               fontWeight: 300,
               letterSpacing: '0.06em',
             }}
           >
-            Built with precision for developers
+            Crafted by{' '}
+            <a
+              href={VANTA_BRAND.profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#787878] hover:text-[#e4e4e7] transition-colors duration-200 underline decoration-white/15 underline-offset-4"
+            >
+              {VANTA_BRAND.author}
+            </a>
           </span>
         </div>
       </div>
